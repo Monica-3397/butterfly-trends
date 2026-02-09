@@ -1,0 +1,8 @@
+CREATE TABLE Colour (
+    ID INT NOT NULL PRIMARY KEY IDENTITY(1,1),
+    Name VARCHAR(10) NOT NULL,
+    CreatedBy INT NOT NULL,
+    CreatedDate DATETIME NOT NULL,
+    UpdatedBy INT NOT NULL,
+    UpdatedDate DATETIME NOT NULL
+);

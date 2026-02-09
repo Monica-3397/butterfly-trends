@@ -1,0 +1,8 @@
+CREATE TABLE Vendor (
+    ID INT NOT NULL PRIMARY KEY IDENTITY(1,1),
+    Name VARCHAR(50) NOT NULL,
+    ProductID INT NOT NULL,
+    Mode VARCHAR(50) NOT NULL,
+    Phone INT,
+    CONSTRAINT FK_Vendor_Product FOREIGN KEY (ProductID) REFERENCES Product(ID)
+);
