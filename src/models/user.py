@@ -1,0 +1,16 @@
+from sqlalchemy import Column, Integer, String, DateTime
+from database import Base
+
+
+class User(Base):
+    """User model"""
+    __tablename__ = "User"
+    
+    Id = Column(Integer, primary_key=True)
+    Name = Column(String(50))
+    Username = Column(String(20))
+    Password = Column(String(15))
+    CreatedBy = Column(Integer)
+    CreatedDate = Column(DateTime)
+    UpdatedBy = Column(Integer)
+    UpdatedDate = Column(DateTime)

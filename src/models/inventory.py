@@ -1,0 +1,16 @@
+from sqlalchemy import Column, Integer, DateTime
+from database import Base
+
+
+class Inventory(Base):
+    """Inventory model"""
+    __tablename__ = "Inventory"
+    
+    Id = Column(Integer, primary_key=True)
+    ProductId = Column(Integer)
+    ColourId = Column(Integer)
+    Quantity = Column(Integer)
+    CreatedBy = Column(Integer)
+    CreatedDate = Column(DateTime)
+    UpdatedBy = Column(Integer)
+    UpdatedDate = Column(DateTime)
