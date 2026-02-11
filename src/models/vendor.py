@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String
-from database import Base
+from db_connection.database import Base
 
 
 class Vendor(Base):

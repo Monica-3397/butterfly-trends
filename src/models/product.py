@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, DateTime
-from database import Base
+from db_connection.database import Base
 
 
 class Product(Base):
