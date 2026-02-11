@@ -1,5 +1,5 @@
 CREATE TABLE Order (
-    ID INT NOT NULL PRIMARY KEY IDENTITY(1,1),
+    ID INT NOT NULL AUTO_INCREMENT,
     ProductID INT NOT NULL,
     Quantity INT NOT NULL,
     CustomMessage VARCHAR(150),
@@ -7,5 +7,6 @@ CREATE TABLE Order (
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,
     UpdatedDate DATETIME NOT NULL,
+    PRIMARY KEY (ID),
     CONSTRAINT FK_Order_Product FOREIGN KEY (ProductID) REFERENCES Product(ID)
 );
