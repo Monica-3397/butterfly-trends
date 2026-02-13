@@ -13,6 +13,11 @@ phases:
 
   pre_build:
     commands:
+      - echo "Applying Database Migrations..."
+      # Run the migration script
+      # Ensure DB_SECRET_ID is set in CodeBuild environment variables
+      - python apply_migrations.py
+      
       - echo "Preparing Database Library Layer..."
       # Create the specific folder structure Lambda requires for Python layers
       - mkdir -p dependencies_layer/python
