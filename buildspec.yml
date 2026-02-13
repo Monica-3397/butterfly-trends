@@ -1,0 +1,45 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - echo "Upgrading pip..."
+      - pip install --upgrade pip
+      - echo "Installing AWS SAM CLI..."
+      # SAM CLI is usually pre-installed on AWS CodeBuild images, 
+      # but we ensure it's updated.
+
+  pre_build:
+    commands:
+      - echo "Preparing Database Library Layer..."
+      # Create the specific folder structure Lambda requires for Python layers
+      - mkdir -p dependencies_layer/python
+      # Install SQLAlchemy and PyMySQL into the layer folder
+      - pip install sqlalchemy pymysql -t dependencies_layer/python/
+      # (Optional) Run unit tests here
+      # - python -m pytest tests/
+
+  build:
+    commands:
+      - echo "Building the SAM application..."
+      # --use-container is recommended if you have C-extensions (like greenlet)
+      # Note: This requires the CodeBuild project to have 'Privileged' enabled.
+      - sam build --use-container
+
+  post_build:
+    commands:
+      - echo "Packaging the application..."
+      # Uploads artifacts to S3 and generates packaged.yaml
+      # The S3_BUCKET variable should be defined in your CodeBuild Environment Variables
+      - sam package --s3-bucket $S3_BUCKET --output-template-file packaged.yaml
+
+artifacts:
+  files:
+    - packaged.yaml
+  discard-paths: yes
+
+cache:
+  paths:
+    - '/root/.cache/pip'
