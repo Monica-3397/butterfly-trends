@@ -23,17 +23,10 @@ phases:
 
   build:
     commands:
-      - echo "Building the SAM application..."
-      # --use-container is recommended if you have C-extensions (like greenlet)
-      # Note: This requires the CodeBuild project to have 'Privileged' enabled.
-      - sam build --use-container
-
+      - sam build --template template.yaml --use-container
   post_build:
     commands:
-      - echo "Packaging the application..."
-      # Uploads artifacts to S3 and generates packaged.yaml
-      # The S3_BUCKET variable should be defined in your CodeBuild Environment Variables
-      - sam package --s3-bucket $S3_BUCKET --output-template-file packaged.yaml
+      - sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET
 
 artifacts:
   files:
