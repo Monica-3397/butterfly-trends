@@ -5,22 +5,22 @@ phases:
     runtime-versions:
       python: 3.12
     commands:
-      - echo "Upgrading pip..."
-      - pip install --upgrade pip
-      - echo "Installing AWS SAM CLI..."
-      # SAM CLI is usually pre-installed on AWS CodeBuild images, 
-      # but we ensure it's updated.
+      - echo "Installing dependencies for the build environment..."
+      - python -m pip install --upgrade pip
+      # IMPORTANT: Install these WITHOUT the -t flag so the script can use them
+      - python -m pip install sqlalchemy pymysql boto3
 
   pre_build:
     commands:
-      - echo "Preparing Database Library Layer..."
-      # Create the specific folder structure Lambda requires for Python layers
+      - echo "Running Migrations..."
+      # Set PYTHONPATH to current directory so 'from db_connection' works
+      - export PYTHONPATH=$PYTHONPATH:$(pwd)
+      - python apply_migrations.py
+      
+      - echo "Preparing Lambda Layers for deployment..."
       - mkdir -p dependencies_layer/python
       # Install SQLAlchemy and PyMySQL into the layer folder
       - pip install sqlalchemy pymysql -t dependencies_layer/python/
-      # Set PYTHONPATH to the current directory
-      - export PYTHONPATH=".:$PYTHONPATH"
-      - python apply_migrations.py
       # (Optional) Run unit tests here
       # - python -m pytest tests/
 
@@ -34,8 +34,3 @@ phases:
 artifacts:
   files:
     - packaged.yaml
-  discard-paths: yes
-
-cache:
-  paths:
-    - '/root/.cache/pip'

@@ -1,0 +1,48 @@
+import os
+import sys
+import logging
+from sqlalchemy import text
+# Assuming your folder structure is:
+# /root
+#   apply_migrations.py
+#   db_connection/database.py
+from db_connection.database import _get_engine
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+def run_migrations():
+    try:
+        logger.info("Starting migrations...")
+        engine = _get_engine()
+        
+        folders = ['db/DDL', 'db/DML']
+        for folder in folders:
+            if not os.path.exists(folder):
+                continue
+            
+            files = sorted([f for f in os.listdir(folder) if f.endswith('.sql')])
+            for filename in files:
+                filepath = os.path.join(folder, filename)
+                logger.info(f"Applying: {filepath}")
+                
+                with open(filepath, 'r') as f:
+                    sql_content = f.read()
+
+                with engine.connect() as connection:
+                    # Split by semicolon to handle multiple statements
+                    for statement in sql_content.split(';'):
+                        if statement.strip():
+                            connection.execute(text(statement))
+                    connection.commit()
+        logger.info("Migrations finished successfully!")
+        
+    except Exception as e:
+        logger.error("!!! MIGRATION FAILED !!!")
+        logger.error(f"Error Type: {type(e).__name__}")
+        logger.error(f"Error Details: {str(e)}")
+        sys.exit(1) # This tells CodeBuild to stop the build
+
+if __name__ == "__main__":
+    run_migrations()
