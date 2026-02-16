@@ -18,6 +18,9 @@ phases:
       - mkdir -p dependencies_layer/python
       # Install SQLAlchemy and PyMySQL into the layer folder
       - pip install sqlalchemy pymysql -t dependencies_layer/python/
+      # Set PYTHONPATH to the current directory
+      - export PYTHONPATH=".:$PYTHONPATH"
+      - python apply_migrations.py
       # (Optional) Run unit tests here
       # - python -m pytest tests/
 
