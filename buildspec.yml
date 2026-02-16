@@ -16,7 +16,7 @@ phases:
       - ls -R
       - echo "Running Migrations..."
       # Set PYTHONPATH to current directory so 'from db_connection' works
-      - export PYTHONPATH=$PYTHONPATH:$(pwd)
+      - export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src
       - python apply_migrations.py
       
       - echo "Preparing Lambda Layers for deployment..."
