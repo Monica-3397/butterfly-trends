@@ -40,6 +40,11 @@ def _get_engine():
         client = boto3.client("secretsmanager")
         response = client.get_secret_value(SecretId=secret_id)
         secret = json.loads(response["SecretString"])
+        
+        # DEBUG: Let's see what keys are actually in the secret if host is missing
+        if "host" not in secret and not db_host:
+            logger.warning(f"Secret keys found: {list(secret.keys())}")
+            
         logger.info("Successfully retrieved database credentials from Secrets Manager")
     except Exception as e:
         logger.error("Failed to retrieve database credentials: %s", str(e))
@@ -47,9 +52,11 @@ def _get_engine():
 
     username = secret.get("username")
     password = secret.get("password")
-    host = db_host or secret.get("host")
+    
+    # Try multiple common keys for the host
+    host = db_host or secret.get("host") or secret.get("address") or secret.get("dbname")
     port = secret.get("port", 3306)
-    database = db_name or secret.get("dbname")
+    database = db_name or secret.get("dbname") or secret.get("dbInstanceIdentifier")
     # Build the MySQL connection URL (pymysql driver)
     connection_url = (
         f"mysql+pymysql://{username}:{password}@{host}:{port}/{database}"
