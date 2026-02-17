@@ -1,4 +1,4 @@
-CREATE TABLE Order (
+CREATE TABLE Product_Order (
     ID INT NOT NULL AUTO_INCREMENT,
     ProductID INT NOT NULL,
     Quantity INT NOT NULL,
