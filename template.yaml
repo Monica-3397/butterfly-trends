@@ -36,11 +36,11 @@ Resources:
     Properties:
       LayerName: db-dependencies
       Description: SQLAlchemy and PyMySQL dependencies
-      ContentUri: dependencies_layer/ # Folder containing your pip-installed libs
+      ContentUri: dependencies_layer/  # This folder should contain requirements.txt
       CompatibleRuntimes:
         - python3.12
     Metadata:
-      BuildMethod: python3.12
+      BuildMethod: python3.12 # SAM will now run pip install automatically
 
   ##########################################################################
   #  Lambda Functions

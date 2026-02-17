@@ -5,22 +5,23 @@ phases:
     runtime-versions:
       python: 3.12
     commands:
-      - echo "Starting build environment..."
+      - echo "Installing system build tools..."
+      # These two lines prevent the 'exit status 1' error during SQLAlchemy installation
+      - yum install -y gcc python3-devel
+      - python -m pip install --upgrade pip setuptools wheel
 
   pre_build:
     commands:
-      - echo "Moving vendor packages to Lambda Layer structure..."
-      # 1. Create the standard Lambda Layer folder structure
+      - echo "Installing dependencies from requirements.txt..."
+      # 1. Create the Lambda Layer directory structure
       - mkdir -p dependencies_layer/python
       
-      # 2. Move everything from vendor/ into the new structure
-      - cp -rp vendor/* dependencies_layer/python/
+      # 2. Install from requirements.txt directly into the layer folder
+      # Note: Ensure requirements.txt is in your root directory
+      - python -m pip install -r requirements.txt -t dependencies_layer/python/
       
-      # 3. Remove the original vendor folder to keep the build clean
-      - rm -rf vendor
-      
-      - echo "Setting PYTHONPATH to the new dependencies location..."
-      # 4. IMPORTANT: Point PYTHONPATH to the new folder so apply_migrations.py works
+      - echo "Setting PYTHONPATH..."
+      # 3. Add the layer folder to PYTHONPATH so the migration script can find SQLAlchemy/PyMySQL
       - export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src:$(pwd)/dependencies_layer/python
       
       - echo "Running Migrations..."
@@ -29,7 +30,6 @@ phases:
   build:
     commands:
       - echo "Building SAM application..."
-      # This will now use the dependencies inside dependencies_layer/python
       - sam build --template template.yaml
 
   post_build:
