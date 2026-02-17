@@ -3,6 +3,12 @@ import sys
 import logging
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
+# --- PATH FIX START ---
+# Get the absolute path of the directory where apply_migrations.py is located
+current_dir = os.path.dirname(os.path.abspath(__file__))
+# Add that directory to the system path
+sys.path.append(current_dir)
+# --- PATH FIX END ---
 from db_connection.database import _get_engine
 
 # Setup logging
