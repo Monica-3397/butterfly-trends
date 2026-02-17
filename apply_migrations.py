@@ -33,24 +33,20 @@ def run_migrations():
                 with open(filepath, 'r') as f:
                     sql_content = f.read()
 
-                with engine.connect() as connection:
-                    # Split by semicolon to handle multiple statements
-                    for statement in sql_content.split(';'):
-                        if statement.strip():
-                            connection.execute(text(statement))
-                    connection.commit()
+                try:
+                    with engine.connect() as connection:
+                        # Split by semicolon to handle multiple statements
+                        for statement in sql_content.split(';'):
+                            if statement.strip():
+                                connection.execute(text(statement))
+                        connection.commit()
+                except OperationalError as e:
+                    # 1050 is the MySQL error code for "Table already exists"
+                    if e.orig.args[0] == 1050:
+                        print(f"Table already exists")
+                    else:
+                        raise e
         logger.info("Migrations finished successfully!")
-    
-    except OperationalError as e:
-        # 1050 is the MySQL error code for "Table already exists"
-        if e.orig.args[0] == 1050:
-            print(f"Table already exists")
-        else:
-            logger.error("!!! MIGRATION FAILED !!!")
-            logger.error(f"Error Type: {type(e).__name__}")
-            logger.error(f"Error Details: {str(e)}")
-            sys.exit(1) # This tells CodeBuild to stop the build
-
         
     except Exception as e:
         logger.error("!!! MIGRATION FAILED !!!")
