@@ -5,32 +5,36 @@ phases:
     runtime-versions:
       python: 3.12
     commands:
-      - echo "Installing dependencies for the build environment..."
-      - python -m pip install --upgrade pip
-      # IMPORTANT: Install these WITHOUT the -t flag so the script can use them
-      - python -m pip install sqlalchemy pymysql boto3
+      - echo "Starting build environment..."
 
   pre_build:
     commands:
-      - echo "Checking file structure..."
-      - ls -R
-      - echo "Running Migrations..."
-      # Set PYTHONPATH to current directory so 'from db_connection' works
-      - export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src
-      - python apply_migrations.py
-      
-      - echo "Preparing Lambda Layers for deployment..."
+      - echo "Moving vendor packages to Lambda Layer structure..."
+      # 1. Create the standard Lambda Layer folder structure
       - mkdir -p dependencies_layer/python
-      # Install SQLAlchemy and PyMySQL into the layer folder
-      - pip install sqlalchemy pymysql -t dependencies_layer/python/
-      # (Optional) Run unit tests here
-      # - python -m pytest tests/
+      
+      # 2. Move everything from vendor/ into the new structure
+      - cp -rp vendor/* dependencies_layer/python/
+      
+      # 3. Remove the original vendor folder to keep the build clean
+      - rm -rf vendor
+      
+      - echo "Setting PYTHONPATH to the new dependencies location..."
+      # 4. IMPORTANT: Point PYTHONPATH to the new folder so apply_migrations.py works
+      - export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src:$(pwd)/dependencies_layer/python
+      
+      - echo "Running Migrations..."
+      - python apply_migrations.py
 
   build:
     commands:
-      - sam build --template template.yaml --use-container
+      - echo "Building SAM application..."
+      # This will now use the dependencies inside dependencies_layer/python
+      - sam build --template template.yaml
+
   post_build:
     commands:
+      - echo "Packaging application..."
       - sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET
 
 artifacts:
