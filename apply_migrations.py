@@ -2,6 +2,7 @@ import os
 import sys
 import logging
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 # --- PATH FIX START ---
 # Get the absolute path of the directory where apply_migrations.py is located
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +40,17 @@ def run_migrations():
                             connection.execute(text(statement))
                     connection.commit()
         logger.info("Migrations finished successfully!")
+    
+    except OperationalError as e:
+        # 1050 is the MySQL error code for "Table already exists"
+        if e.orig.args[0] == 1050:
+            print(f"Table already exists")
+        else:
+            logger.error("!!! MIGRATION FAILED !!!")
+            logger.error(f"Error Type: {type(e).__name__}")
+            logger.error(f"Error Details: {str(e)}")
+            sys.exit(1) # This tells CodeBuild to stop the build
+
         
     except Exception as e:
         logger.error("!!! MIGRATION FAILED !!!")
