@@ -4,8 +4,8 @@ import logging
 from sqlalchemy.exc import SQLAlchemyError
 from models.colour import Colour 
 from db_connection.database import get_db, close_db
-from backend.src.utils.constants import HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
-from backend.src.utils.error import error_response, safe_rollback
+from utils.constants import HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
+from utils.error import error_response, safe_rollback
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
