@@ -62,7 +62,7 @@ Resources:
     Properties:
       FunctionName: InsertProductFunction
       CodeUri: src/
-      Handler: handlers.product_handler.lambda_handler
+      Handler: endpoints.post_product.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
       Policies:
@@ -82,7 +82,7 @@ Resources:
     Properties:
       FunctionName: InsertInventoryFunction
       CodeUri: src/
-      Handler: handlers.inventory_handler.lambda_handler
+      Handler: endpoints.post_inventory.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
       Policies:
@@ -102,7 +102,7 @@ Resources:
     Properties:
       FunctionName: InsertColourFunction
       CodeUri: src/
-      Handler: handlers.colour_handler.lambda_handler
+      Handler: endpoints.post_colour.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
       Policies:
@@ -122,7 +122,7 @@ Resources:
     Properties:
       FunctionName: InsertOrderFunction
       CodeUri: src/
-      Handler: handlers.order_handler.lambda_handler
+      Handler: endpoints.post_order.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
       Policies:
