@@ -20,12 +20,11 @@ phases:
   build:
     commands:
       - "echo Building SAM application"
-      - "cd backend && sam build --use-container --template template.yaml"
+      - "sam build --use-container --template backend/template.yaml"
   post_build:
     commands:
       - "echo Packaging and Deploying"
-      - "cd backend && sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"      
+      - "sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"      
 artifacts:
   files:
-    - "backend/packaged.yaml"
-  discard-paths: yes
+    - "packaged.yaml"
