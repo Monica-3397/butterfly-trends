@@ -4,16 +4,17 @@ phases:
     runtime-versions:
       python: 3.12
     commands:
-      - "echo Upgrading pip and installing requirements to host"
-      - "python -m pip install --upgrade pip setuptools wheel"      
-      - "python -m pip install -r requirements.txt"
+      - "echo Upgrading pip and installing requirements globally"
+      - "python -m pip install --upgrade pip setuptools wheel"
+      - "python -m pip install cryptography pymysql sqlalchemy boto3"
+      - "python -c 'import cryptography; import pymysql; print(\"Host environment check passed\")'"
   pre_build:
     commands:
       - "echo Preparing Lambda Layer folder"
       - "mkdir -p dependencies_layer/python"
       - "python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
       - "echo Setting PYTHONPATH"
-      - "export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src:$(pwd)/dependencies_layer/python"
+      - "export PYTHONPATH=$(pwd):$(pwd)/src"
       - "echo Running Migrations"
       - "python apply_migrations.py"
   build:
@@ -28,4 +29,4 @@ phases:
       - "sam deploy --template-file packaged.yaml --stack-name butterfly-trends-api-stack --capabilities CAPABILITY_IAM --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset"
 artifacts:
   files:
-    - packaged.yaml
+    - "packaged.yaml"
