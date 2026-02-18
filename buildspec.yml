@@ -14,17 +14,17 @@ phases:
       - "mkdir -p dependencies_layer/python"
       - "python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
       - "echo Setting PYTHONPATH"
-      - "export PYTHONPATH=$(pwd):$(pwd)/src"
+      - "cd backend && export PYTHONPATH=$(pwd):$(pwd)/src"
       - "echo Running Migrations"
       - "python apply_migrations.py"
   build:
     commands:
       - "echo Building SAM application"
-      - "sam build --use-container --template template.yaml"
+      - "cd backend && sam build --use-container --template template.yaml"
   post_build:
     commands:
       - "echo Packaging and Deploying"
-      - "sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"      
+      - "cd backend && sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"      
 artifacts:
   files:
     - "packaged.yaml"
