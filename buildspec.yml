@@ -4,11 +4,12 @@ phases:
     runtime-versions:
       python: 3.12
     commands:
-      - "echo Upgrading pip tools"
-      - "python -m pip install --upgrade pip setuptools wheel"
+      - "echo Upgrading pip and installing requirements to host"
+      - "python -m pip install --upgrade pip setuptools wheel"      
+      - "python -m pip install -r requirements.txt"
   pre_build:
     commands:
-      - "echo Installing dependencies from requirements.txt"
+      - "echo Preparing Lambda Layer folder"
       - "mkdir -p dependencies_layer/python"
       - "python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
       - "echo Setting PYTHONPATH"
@@ -21,7 +22,7 @@ phases:
       - "sam build --use-container --template template.yaml"
   post_build:
     commands:
-      - "echo Packaging application"
+      - "echo Packaging and Deploying"
       - "sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"
       - "echo Deploying CloudFormation Stack"
       - "sam deploy --template-file packaged.yaml --stack-name butterfly-trends-api-stack --capabilities CAPABILITY_IAM --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset"
