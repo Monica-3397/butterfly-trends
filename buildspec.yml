@@ -4,27 +4,27 @@ phases:
     runtime-versions:
       python: 3.12
     commands:
-      - echo "Upgrading pip tools"
-      - python -m pip install --upgrade pip setuptools wheel
+      - "echo Upgrading pip tools"
+      - "python -m pip install --upgrade pip setuptools wheel"
   pre_build:
     commands:
-      - echo "Installing dependencies from requirements.txt"
-      - mkdir -p dependencies_layer/python
-      - python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/
-      - echo "Setting PYTHONPATH"
-      - export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src:$(pwd)/dependencies_layer/python
-      - echo "Running Migrations"
-      - python apply_migrations.py
+      - "echo Installing dependencies from requirements.txt"
+      - "mkdir -p dependencies_layer/python"
+      - "python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
+      - "echo Setting PYTHONPATH"
+      - "export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/src:$(pwd)/dependencies_layer/python"
+      - "echo Running Migrations"
+      - "python apply_migrations.py"
   build:
     commands:
-      - echo "Building SAM application"
-      - sam build --use-container --template template.yaml
+      - "echo Building SAM application"
+      - "sam build --use-container --template template.yaml"
   post_build:
     commands:
-      - echo "Packaging application"
-      - sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET
-      - echo "Deploying CloudFormation Stack"
-      - sam deploy --template-file packaged.yaml --stack-name butterfly-trends-api-stack --capabilities CAPABILITY_IAM --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset
+      - "echo Packaging application"
+      - "sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"
+      - "echo Deploying CloudFormation Stack"
+      - "sam deploy --template-file packaged.yaml --stack-name butterfly-trends-api-stack --capabilities CAPABILITY_IAM --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset"
 artifacts:
   files:
     - packaged.yaml
