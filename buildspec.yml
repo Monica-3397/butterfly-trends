@@ -12,7 +12,7 @@ phases:
     commands:
       - "echo Preparing Lambda Layer folder"
       - "mkdir -p dependencies_layer/python"
-      - "python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
+      - "python -m pip install --only-binary :all: -r backend/requirements.txt -t dependencies_layer/python/"
       - "echo Setting PYTHONPATH"
       - "export PYTHONPATH=$(pwd)/backend:$(pwd)/backend/src"
       - "echo Running Migrations"
