@@ -12,14 +12,7 @@ phases:
   pre_build:
     commands:
       - echo "Installing dependencies from requirements.txt..."
-      # 1. Create the Lambda Layer directory structure
       - mkdir -p dependencies_layer/python
-      
-      # 2. Install from requirements.txt directly into the layer folder
-      # Note: Ensure requirements.txt is in your root directory
-      # The --only-binary :all: flag is critical here to avoid compiler errors with cryptography
-      - python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/
-      # The --only-binary :all: flag is critical here to avoid compiler errors with cryptography
       - python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/
       
       - echo "Setting PYTHONPATH..."
@@ -38,8 +31,7 @@ phases:
     commands:
       - echo "Packaging application..."
       - sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET
-
-      # This command creates the stack from scratch
+      - echo "Deploying CloudFormation Stack..."
       - sam deploy --template-file packaged.yaml --stack-name butterfly-trends-api-stack --capabilities CAPABILITY_IAM --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset
 
 artifacts:
