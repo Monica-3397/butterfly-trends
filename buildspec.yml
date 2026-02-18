@@ -24,9 +24,7 @@ phases:
   post_build:
     commands:
       - "echo Packaging and Deploying"
-      - "sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"
-      - "echo Deploying CloudFormation Stack"
-      - "sam deploy --template-file packaged.yaml --stack-name butterfly-trends-api-stack --capabilities CAPABILITY_IAM --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset"
+      - "sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"      
 artifacts:
   files:
     - "packaged.yaml"
