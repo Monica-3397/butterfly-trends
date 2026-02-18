@@ -11,12 +11,10 @@ phases:
   pre_build:
     commands:
       - "echo Preparing Lambda Layer folder"
-      - "mkdir -p dependencies_layer/python"
-      - "python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
+      - "cd backend && mkdir -p dependencies_layer/python"
+      - "cd backend && python -m pip install --only-binary :all: -r requirements.txt -t dependencies_layer/python/"
       - "echo Setting PYTHONPATH"
-      - "cd backend && export PYTHONPATH=$(pwd):$(pwd)/src"
-      - "echo Running Migrations"
-      - "python apply_migrations.py"
+      - "cd backend && export PYTHONPATH=$(pwd):$(pwd)/src && python apply_migrations.py"
   build:
     commands:
       - "echo Building SAM application"
@@ -27,4 +25,5 @@ phases:
       - "cd backend && sam package --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"      
 artifacts:
   files:
-    - "packaged.yaml"
+    - "backend/packaged.yaml"
+  discard-paths: yes
