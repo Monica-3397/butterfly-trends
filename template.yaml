@@ -50,6 +50,7 @@ Resources:
   InsertProductFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: InsertProductFunction
       CodeUri: src/
       Handler: handlers.product_handler.lambda_handler
       Layers:
@@ -68,6 +69,7 @@ Resources:
   InsertInventoryFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: InsertInventoryFunction
       CodeUri: src/
       Handler: handlers.inventory_handler.lambda_handler
       Layers:
@@ -86,6 +88,7 @@ Resources:
   InsertColourFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: InsertColourFunction
       CodeUri: src/
       Handler: handlers.colour_handler.lambda_handler
       Layers:
@@ -104,6 +107,7 @@ Resources:
   InsertOrderFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: InsertOrderFunction
       CodeUri: src/
       Handler: handlers.order_handler.lambda_handler
       Layers:
