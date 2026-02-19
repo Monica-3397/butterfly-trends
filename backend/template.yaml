@@ -61,7 +61,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertProductFunction
-      CodeUri: backend/src/
+      CodeUri: src/
       Handler: endpoints.post_product.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
@@ -81,7 +81,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertInventoryFunction
-      CodeUri: backend/src/
+      CodeUri: src/
       Handler: endpoints.post_inventory.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
@@ -101,7 +101,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertColourFunction
-      CodeUri: backend/src/
+      CodeUri: src/
       Handler: endpoints.post_colour.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
@@ -121,7 +121,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertOrderFunction
-      CodeUri: backend/src/
+      CodeUri: src/
       Handler: endpoints.post_order.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
