@@ -1,0 +1,169 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Butterfly Trends - API
+
+# Global settings applied to all functions
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        DB_SECRET_ID: "rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3"
+        DB_HOST: !Ref DBHost
+        DB_NAME: !Ref DBName
+    VpcConfig:
+      SecurityGroupIds:
+        - sg-0ca90e7973f20544f
+      SubnetIds:
+        - subnet-0f1c46b354a9e0142
+        - subnet-0dd9e01b5787e73f7
+
+Parameters:
+  DBHost:
+    Type: String
+    Description: "The hostname of the RDS instance"
+    Default: "butterfly-trends-dev.cdi0couaq34x.ap-south-1.rds.amazonaws.com"
+  DBName:
+    Type: String
+    Description: "The name of the database"
+    Default: "butterfly_trends_dev"
+
+Resources:
+  ##########################################################################
+  #  Explicit API Gateway Definition
+  ##########################################################################
+  MyApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Dev
+      # This sets the display name in the AWS Console
+      Name: dev-bt-api
+
+  ##########################################################################
+  #  Lambda Layer for Dependencies (SQLAlchemy, PyMySQL, etc.)
+  ##########################################################################
+  DatabaseLibraryLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: db-dependencies
+      Description: SQLAlchemy and PyMySQL dependencies
+      ContentUri: dependencies_layer/  # This folder should contain requirements.txt
+      CompatibleRuntimes:
+        - python3.12
+    Metadata:
+      BuildMethod: python3.12 # SAM will now run pip install automatically
+
+  ##########################################################################
+  #  Lambda Functions
+  ##########################################################################
+
+  # 1. Insert Product Function
+  InsertProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: InsertProductFunction
+      CodeUri: src/
+      Handler: endpoints.post_product.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PostProduct:
+          Type: Api
+          Properties:
+            Path: /product
+            Method: post
+            RestApiId: !Ref MyApiGateway
+
+  # 2. Insert Inventory Function
+  InsertInventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: InsertInventoryFunction
+      CodeUri: src/
+      Handler: endpoints.post_inventory.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PostInventory:
+          Type: Api
+          Properties:
+            Path: /inventory
+            Method: post
+            RestApiId: !Ref MyApiGateway
+
+  # 3. Insert Colour Function
+  InsertColourFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: InsertColourFunction
+      CodeUri: src/
+      Handler: endpoints.post_colour.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PostColour:
+          Type: Api
+          Properties:
+            Path: /colour
+            Method: post
+            RestApiId: !Ref MyApiGateway
+
+  # 4. Insert Order Function
+  InsertOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: InsertOrderFunction
+      CodeUri: src/
+      Handler: endpoints.post_order.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PostOrder:
+          Type: Api
+          Properties:
+            Path: /order
+            Method: post
+            RestApiId: !Ref MyApiGateway
+
+Outputs:
+  ApiUrl:
+    Description: "API Gateway endpoint URL"
+    # Update this to reference your explicit API resource
+    Value: !Sub "https://${MyApiGateway}.execute-api.${AWS::Region}.amazonaws.com/Dev/"
