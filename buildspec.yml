@@ -7,19 +7,22 @@ phases:
       - "python -m pip install --upgrade pip setuptools wheel"
       - "python -m pip install cryptography pymysql sqlalchemy boto3"
       - "python -c 'import cryptography; import pymysql; print(\"Host environment check passed\")'"
+
   pre_build:
     commands:
-      - "mkdir -p backend/dependencies_layer/python"
-      - "python -m pip install --only-binary :all: -r backend/requirements.txt -t backend/dependencies_layer/python/"
       - "export PYTHONPATH=$PYTHONPATH:$(pwd)/backend:$(pwd)/backend/src"
-      - "python apply_migrations.py"
+      - "cd backend && python apply_migrations.py"
+
   build:
     commands:
       - "sam build --use-container --template backend/template.yaml"
+
   post_build:
     commands:
+      - "echo 'Packaging SAM template...'"
       - "sam package --template-file .aws-sam/build/template.yaml --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"
+
 artifacts:
   files:
     - "packaged.yaml"
-  discard-paths: yes 
+  discard-paths: yes
