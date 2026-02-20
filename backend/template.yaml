@@ -16,6 +16,7 @@ Globals:
         DB_SECRET_ID: "rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3"
         DB_HOST: !Ref DBHost
         DB_NAME: !Ref DBName
+        PYTHONPATH: "/var/task"
     VpcConfig:
       SecurityGroupIds:
         - sg-0ca90e7973f20544f
@@ -23,9 +24,10 @@ Globals:
         - subnet-0f1c46b354a9e0142
         - subnet-0dd9e01b5787e73f7
   Api:
-    AllowOrigin: "'https://develop.d3o830x1v4x2fv.amplifyapp.com/'"
-    AllowHeaders: "'Content-Type,Authorization,X-Api-Key'"
-    AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+    Cors:
+      AllowOrigin: "'https://develop.d3o830x1v4x2fv.amplifyapp.com/'"
+      AllowHeaders: "'Content-Type,Authorization,X-Api-Key'"
+      AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
 
 Parameters:
   DBHost:
@@ -71,7 +73,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertProductFunction
-      CodeUri: src/
+      CodeUri: backend/src/
       Handler: endpoints.post_product.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
@@ -212,6 +214,56 @@ Resources:
           Type: Api
           Properties:
             Path: /colours
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
+  # 7. Get Inventory Function
+  GetInventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetInventoryFunction
+      CodeUri: src/
+      Handler: endpoints.get_inventory.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        GetColours:
+          Type: Api
+          Properties:
+            Path: /inventory
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
+  # 8. Get Product Function
+  GetProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetProductFunction
+      CodeUri: src/
+      Handler: endpoints.get_product.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        GetColours:
+          Type: Api
+          Properties:
+            Path: /products
             Method: get
             RestApiId: !Ref MyApiGateway
 
