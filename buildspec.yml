@@ -16,7 +16,7 @@ phases:
 
   build:
     commands:
-      - "sam build --use-container --template template.yaml"
+      - "sam build --use-container --template backend/template.yaml"
 
   post_build:
     commands:
