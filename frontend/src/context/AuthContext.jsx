@@ -1,12 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { loginUser } from '../services/api';
 
 const AuthContext = createContext(null);
-
-// Hardcoded users
-const USERS = [
-    { username: 'admin', password: '123', role: 'admin' },
-    { username: 'manager', password: '123', role: 'manager' },
-];
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
@@ -22,16 +17,20 @@ export function AuthProvider({ children }) {
         }
     }, [user]);
 
-    const login = (username, password) => {
-        const found = USERS.find(
-            (u) => u.username === username && u.password === password
-        );
-        if (found) {
-            const userData = { username: found.username, role: found.role };
+    const login = async (username, password) => {
+        try {
+            const result = await loginUser(username, password);
+            const userData = {
+                user_id: result.user_id,
+                username: result.username,
+                name: result.name,
+                role: result.role,
+            };
             setUser(userData);
             return { success: true };
+        } catch (err) {
+            return { success: false, message: err.message || 'Login failed' };
         }
-        return { success: false, message: 'Invalid username or password' };
     };
 
     const logout = () => {
