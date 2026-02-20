@@ -22,6 +22,10 @@ Globals:
       SubnetIds:
         - subnet-0f1c46b354a9e0142
         - subnet-0dd9e01b5787e73f7
+    Api:
+      AllowOrigin: "'https://develop.d3o830x1v4x2fv.amplifyapp.com/'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
 
 Parameters:
   DBHost:
