@@ -50,12 +50,8 @@ def run_migrations():
         # Ensure tracking table exists
         ensure_history_table(engine)
         
-        # Join the current_dir (which is the backend folder) with the db folders
-        relative_folders = ['db/DDL', 'db/DML']
-        for folder_name in relative_folders:
-            # This creates an absolute path like /codebuild/.../backend/db/DDL
-            folder = os.path.join(current_dir, folder_name)
-            
+        folders = ['db/DDL', 'db/DML']
+        for folder in folders:
             if not os.path.exists(folder):
                 logger.warning(f"Folder not found: {folder}")
                 continue
