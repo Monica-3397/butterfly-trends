@@ -12,7 +12,7 @@ phases:
       - "mkdir -p backend/dependencies_layer/python"
       - "python -m pip install --only-binary :all: -r backend/requirements.txt -t backend/dependencies_layer/python/"
       - "export PYTHONPATH=$PYTHONPATH:$(pwd)/backend:$(pwd)/backend/src"
-      - "cd backend && python apply_migrations.py"
+      - "python apply_migrations.py"
   build:
     commands:
       - "sam build --use-container --template backend/template.yaml"
