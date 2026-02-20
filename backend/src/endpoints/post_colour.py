@@ -2,9 +2,9 @@ from datetime import datetime
 import json
 import logging
 from sqlalchemy.exc import SQLAlchemyError
-from models.colour import Colour 
+from models.colour import Colour
 from db_connection.database import get_db, close_db
-from utils.constants import HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
+from utils.constants import HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST, CORS_HEADERS
 from utils.error import error_response, safe_rollback
 
 logger = logging.getLogger()
@@ -12,6 +12,11 @@ logger.setLevel(logging.INFO)
 
 def lambda_handler(event, context):
     logger.info("Received event for Colour insertion: %s", json.dumps(event))
+    
+    # Handle HTTP OPTIONS method (Preflight request)
+    if event.get('httpMethod') == 'OPTIONS':
+        return {'statusCode': 200, 'headers': CORS_HEADERS, 'body': ''}
+
     session = None
     
     try:
@@ -42,12 +47,13 @@ def lambda_handler(event, context):
         
         return {
             'statusCode': HTTP_CREATED,
+            'headers': CORS_HEADERS,
             'body': json.dumps({
                 'message': 'Colour inserted successfully',
                 'colour_id': new_colour.Id
             })
         }
-    
+
     except json.JSONDecodeError:
         return error_response('Invalid JSON in request body', HTTP_BAD_REQUEST)
     except SQLAlchemyError as e:

@@ -1,5 +1,5 @@
 import json
-import logging
+from constants import CORS_HEADERS
 
 def safe_rollback(session, logger):
     """Safely roll back a session if it exists."""
@@ -14,5 +14,6 @@ def error_response(message: str, status_code: int):
     """Return a standard JSON error response."""
     return {
         'statusCode': status_code,
+        'headers': CORS_HEADERS,
         'body': json.dumps({'error': message})
     }
