@@ -73,7 +73,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertProductFunction
-      CodeUri: backend/src/
+      CodeUri: src/
       Handler: endpoints.post_product.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
