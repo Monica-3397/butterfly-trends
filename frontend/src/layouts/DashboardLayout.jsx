@@ -10,11 +10,11 @@ import {
 } from 'react-icons/fi';
 
 const navItems = [
-    { to: '/', label: 'Dashboard', icon: <FiHome /> },
-    { to: '/products', label: 'Products', icon: <FiBox /> },
-    { to: '/colours', label: 'Colours', icon: <FiDroplet /> },
-    { to: '/inventory', label: 'Inventory', icon: <FiLayers /> },
-    { to: '/orders', label: 'Orders', icon: <FiShoppingCart /> },
+    { to: '/', label: 'Dashboard', icon: <FiHome />, adminOnly: false },
+    { to: '/products', label: 'Products', icon: <FiBox />, adminOnly: false },
+    { to: '/colours', label: 'Colours', icon: <FiDroplet />, adminOnly: true },
+    { to: '/inventory', label: 'Inventory', icon: <FiLayers />, adminOnly: false },
+    { to: '/orders', label: 'Orders', icon: <FiShoppingCart />, adminOnly: false },
 ];
 
 export default function DashboardLayout() {
@@ -28,6 +28,11 @@ export default function DashboardLayout() {
 
     const initials = user?.username?.charAt(0).toUpperCase() || '?';
 
+    // Filter nav items based on role
+    const visibleNavItems = navItems.filter(
+        (item) => !item.adminOnly || user?.role === 'admin'
+    );
+
     return (
         <div className="app-layout">
             {/* Sidebar */}
@@ -38,7 +43,7 @@ export default function DashboardLayout() {
                 </div>
 
                 <nav className="sidebar-nav">
-                    {navItems.map((item) => (
+                    {visibleNavItems.map((item) => (
                         <NavLink
                             key={item.to}
                             to={item.to}
@@ -57,7 +62,7 @@ export default function DashboardLayout() {
                     <div className="user-info">
                         <div className="user-avatar">{initials}</div>
                         <div className="user-details">
-                            <div className="user-name">{user?.username}</div>
+                            <div className="user-name">{user?.name || user?.username}</div>
                             <div className="user-role">{user?.role}</div>
                         </div>
                     </div>
