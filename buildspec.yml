@@ -12,6 +12,7 @@ phases:
     commands:
       - "export PYTHONPATH=$PYTHONPATH:$(pwd)/backend:$(pwd)/backend/src"
       - "cd backend && python apply_migrations.py"
+      - "cd .."
 
   build:
     commands:
