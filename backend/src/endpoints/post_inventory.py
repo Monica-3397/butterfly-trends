@@ -4,7 +4,7 @@ import logging
 from sqlalchemy.exc import SQLAlchemyError
 from models.inventory import Inventory
 from db_connection.database import get_db, close_db
-from utils.constants import HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
+from utils.constants import CORS_HEADERS, HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
 from utils.error import error_response, safe_rollback
 
 # Configure logger
@@ -15,6 +15,11 @@ logger.setLevel(logging.INFO)
 def lambda_handler(event, context):
     """ Lambda handler for inserting inventory records via API. """
     logger.info("Received event: %s", json.dumps(event))
+
+    # Handle HTTP OPTIONS method (Preflight request)
+    if event.get('httpMethod') == 'OPTIONS':
+        return {'statusCode': 200, 'headers': CORS_HEADERS, 'body': ''}
+
     session = None
     
     try:
@@ -65,7 +70,7 @@ def lambda_handler(event, context):
         
         return {
             'statusCode': HTTP_CREATED,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': CORS_HEADERS,
             'body': json.dumps({
                 'message': 'Inventory record inserted successfully',
                 'inventory_id': inventory_item.Id,
