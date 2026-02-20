@@ -16,6 +16,7 @@ Globals:
         DB_SECRET_ID: "rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3"
         DB_HOST: !Ref DBHost
         DB_NAME: !Ref DBName
+        PYTHONPATH: "/var/task"
     VpcConfig:
       SecurityGroupIds:
         - sg-0ca90e7973f20544f

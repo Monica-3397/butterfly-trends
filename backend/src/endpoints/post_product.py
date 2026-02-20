@@ -27,7 +27,7 @@ def lambda_handler(event, context):
         logger.info("Parsed request body: %s", request_body)
         
         # Extract product name and created_by from request body
-        product_name = request_body.get('product_name')
+        product_name = request_body.get('name')
         created_by = request_body.get('created_by', 1)
         
         # Validate input
