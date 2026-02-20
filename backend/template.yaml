@@ -211,6 +211,56 @@ Resources:
             Method: get
             RestApiId: !Ref MyApiGateway
 
+  # 7. Get Inventory Function
+  GetInventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetInventoryFunction
+      CodeUri: src/
+      Handler: endpoints.get_inventory.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        GetColours:
+          Type: Api
+          Properties:
+            Path: /inventory
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
+  # 8. Get Product Function
+  GetProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetProductFunction
+      CodeUri: src/
+      Handler: endpoints.get_product.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        GetColours:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL"
