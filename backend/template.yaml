@@ -24,7 +24,7 @@ Globals:
         - subnet-0dd9e01b5787e73f7
     Api:
       AllowOrigin: "'https://develop.d3o830x1v4x2fv.amplifyapp.com/'"
-      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowHeaders: "'Content-Type,Authorization,X-Api-Key'"
       AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
 
 Parameters:
