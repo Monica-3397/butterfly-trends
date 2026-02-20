@@ -3,20 +3,34 @@ phases:
   install:
     runtime-versions:
       python: 3.12
+      nodejs: 20
     commands:
+      - "echo 'Installing Backend Dependencies...'"
       - "python -m pip install --upgrade pip setuptools wheel"
       - "python -m pip install cryptography pymysql sqlalchemy boto3"
       - "python -c 'import cryptography; import pymysql; print(\"Host environment check passed\")'"
 
+      - "echo 'Installing Frontend Dependencies...'"
+      - "cd frontend" 
+      - "npm install"
+      - "cd .."
+
   pre_build:
     commands:
+      - "echo 'Running DB Migrations...'"
       - "export PYTHONPATH=$PYTHONPATH:$(pwd)/backend:$(pwd)/backend/src"
       - "cd backend && python apply_migrations.py"
       - "cd .."
 
   build:
     commands:
+      - "echo 'Building Backend...'"
       - "sam build --use-container --template backend/template.yaml"
+
+      - "echo 'Building Frontend...'"
+      - "cd frontend"
+      - "npm run build"
+      - "cd .."
 
   post_build:
     commands:
@@ -26,4 +40,7 @@ phases:
 artifacts:
   files:
     - "packaged.yaml"
-  discard-paths: yes
+
+    - "frontend/dist/**/*"
+  discard-paths: no
+  base-directory: .
