@@ -1,66 +1,138 @@
-import { useState } from 'react';
-import { createColour } from '../services/api';
+import { useState, useEffect } from 'react';
+import { getColours, createColour } from '../services/api';
 import { useToast } from '../components/Toast';
+import { FiPlus, FiX, FiDroplet } from 'react-icons/fi';
 
 export default function Colours() {
-    const [colourName, setColourName] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [colours, setColours] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [showModal, setShowModal] = useState(false);
+    const [newColourName, setNewColourName] = useState('');
+    const [creating, setCreating] = useState(false);
     const { addToast } = useToast();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (!colourName.trim()) {
-            addToast('Colour name is required', 'error');
-            return;
-        }
-
-        if (colourName.trim().length > 10) {
-            addToast('Colour name must be 10 characters or fewer', 'error');
-            return;
-        }
-
+    const fetchColours = async () => {
         setLoading(true);
         try {
-            const result = await createColour(colourName.trim());
-            addToast(result.message || 'Colour created successfully!', 'success');
-            setColourName('');
+            const result = await getColours();
+            setColours(result.colours || []);
         } catch (err) {
-            addToast(err.message || 'Failed to create colour', 'error');
+            addToast(err.message || 'Failed to load colours', 'error');
         } finally {
             setLoading(false);
         }
     };
 
+    useEffect(() => {
+        fetchColours();
+    }, []);
+
+    const handleCreate = async (e) => {
+        e.preventDefault();
+
+        if (!newColourName.trim()) {
+            addToast('Colour name is required', 'error');
+            return;
+        }
+        if (newColourName.trim().length > 10) {
+            addToast('Colour name must be 10 characters or fewer', 'error');
+            return;
+        }
+
+        setCreating(true);
+        try {
+            await createColour(newColourName.trim());
+            addToast('Colour created successfully!', 'success');
+            setNewColourName('');
+            setShowModal(false);
+            fetchColours();
+        } catch (err) {
+            addToast(err.message || 'Failed to create colour', 'error');
+        } finally {
+            setCreating(false);
+        }
+    };
+
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
     return (
-        <div className="form-page">
-            <div className="page-header">
-                <h1>Colours</h1>
-                <p>Add a new colour variant.</p>
+        <div>
+            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                    <h1>Colours</h1>
+                    <p>Manage colour options for your products.</p>
+                </div>
+                <button className="btn btn-add" onClick={() => setShowModal(true)}>
+                    <FiPlus size={18} />
+                    Add
+                </button>
             </div>
 
-            <div className="form-card">
-                <h2>New Colour</h2>
-                <form onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label htmlFor="colour-name">Colour Name</label>
-                        <input
-                            id="colour-name"
-                            type="text"
-                            placeholder="e.g. Crimson"
-                            value={colourName}
-                            onChange={(e) => setColourName(e.target.value)}
-                            maxLength={10}
-                            required
-                        />
-                        <div className="char-count">{colourName.length}/10</div>
+            {/* Colour List */}
+            {loading ? (
+                <div className="colour-loading">
+                    <span className="spinner spinner-dark"></span>
+                    <p>Loading colours...</p>
+                </div>
+            ) : colours.length === 0 ? (
+                <div className="colour-empty">
+                    <FiDroplet size={48} />
+                    <h3>No colours yet</h3>
+                    <p>Click "+ Add" to create your first colour.</p>
+                </div>
+            ) : (
+                <div className="colour-grid">
+                    {colours.map((colour) => (
+                        <div className="colour-card" key={colour.id}>
+                            <div className="colour-swatch">
+                                <FiDroplet size={24} />
+                            </div>
+                            <div className="colour-info">
+                                <h3>{colour.name}</h3>
+                                <span className="colour-date">{formatDate(colour.created_date)}</span>
+                            </div>
+                            <div className="colour-id">#{colour.id}</div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {/* Modal */}
+            {showModal && (
+                <div className="modal-overlay" onClick={() => setShowModal(false)}>
+                    <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2>New Colour</h2>
+                            <button className="modal-close" onClick={() => setShowModal(false)}>
+                                <FiX size={20} />
+                            </button>
+                        </div>
+                        <form onSubmit={handleCreate}>
+                            <div className="form-group">
+                                <label htmlFor="modal-colour-name">Colour Name</label>
+                                <input
+                                    id="modal-colour-name"
+                                    type="text"
+                                    placeholder="e.g. Crimson"
+                                    value={newColourName}
+                                    onChange={(e) => setNewColourName(e.target.value)}
+                                    maxLength={10}
+                                    required
+                                    autoFocus
+                                />
+                                <div className="char-count">{newColourName.length}/10</div>
+                            </div>
+                            <button type="submit" className="btn btn-create" disabled={creating}>
+                                {creating ? <span className="spinner"></span> : 'Create Colour'}
+                            </button>
+                        </form>
                     </div>
-
-                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                        {loading ? <span className="spinner"></span> : 'Create Colour'}
-                    </button>
-                </form>
-            </div>
+                </div>
+            )}
         </div>
     );
 }

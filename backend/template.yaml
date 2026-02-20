@@ -16,12 +16,18 @@ Globals:
         DB_SECRET_ID: "rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3"
         DB_HOST: !Ref DBHost
         DB_NAME: !Ref DBName
+        PYTHONPATH: "/var/task"
     VpcConfig:
       SecurityGroupIds:
         - sg-0ca90e7973f20544f
       SubnetIds:
         - subnet-0f1c46b354a9e0142
         - subnet-0dd9e01b5787e73f7
+  Api:
+    Cors:
+      AllowOrigin: "'https://develop.d3o830x1v4x2fv.amplifyapp.com/'"
+      AllowHeaders: "'Content-Type,Authorization,X-Api-Key'"
+      AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
 
 Parameters:
   DBHost:
@@ -67,7 +73,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertProductFunction
-      CodeUri: src/
+      CodeUri: backend/src/
       Handler: endpoints.post_product.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
