@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def ensure_history_table(engine):
-    """Creates the migration_history table if it doesn't exist."""
+    """Creates the Migration_History table if it doesn't exist."""
     query = text("""
         CREATE TABLE IF NOT EXISTS Migration_History (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -29,15 +29,15 @@ def ensure_history_table(engine):
         connection.commit()
 
 def is_already_applied(engine, filename):
-    """Checks if a filename exists in the migration_history table."""
-    query = text("SELECT 1 FROM migration_history WHERE filename = :filename")
+    """Checks if a filename exists in the Migration_History table."""
+    query = text("SELECT 1 FROM Migration_History WHERE filename = :filename")
     with engine.connect() as connection:
         result = connection.execute(query, {"filename": filename}).fetchone()
         return result is not None
 
 def mark_as_applied(engine, filename):
     """Records a successful migration in the history table."""
-    query = text("INSERT INTO migration_history (filename) VALUES (:filename)")
+    query = text("INSERT INTO Migration_History (filename) VALUES (:filename)")
     with engine.connect() as connection:
         connection.execute(query, {"filename": filename})
         connection.commit()
