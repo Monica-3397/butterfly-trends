@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def ensure_history_table(engine):
     """Creates the migration_history table if it doesn't exist."""
     query = text("""
-        CREATE TABLE IF NOT EXISTS migration_history (
+        CREATE TABLE IF NOT EXISTS Migration_History (
             id INT AUTO_INCREMENT PRIMARY KEY,
             filename VARCHAR(255) UNIQUE NOT NULL,
             applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
