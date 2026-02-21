@@ -235,7 +235,7 @@ Resources:
                 - kms:Decrypt
               Resource: "*"
       Events:
-        GetColours:
+        GetInventory:
           Type: Api
           Properties:
             Path: /inventory
@@ -260,7 +260,7 @@ Resources:
                 - kms:Decrypt
               Resource: "*"
       Events:
-        GetColours:
+        GetProduct:
           Type: Api
           Properties:
             Path: /products
