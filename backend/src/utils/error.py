@@ -1,5 +1,5 @@
 import json
-from constants import CORS_HEADERS
+from utils.constants import CORS_HEADERS
 
 def safe_rollback(session, logger):
     """Safely roll back a session if it exists."""
