@@ -1,0 +1,55 @@
+import json
+import logging
+from sqlalchemy.exc import SQLAlchemyError
+from models.product import Product
+from db_connection.database import get_db, close_db
+from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
+from utils.error import error_response, safe_rollback
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+def lambda_handler(event, context):
+    """Lambda handler for fetching all products."""
+    logger.info("Received event for GET /products: %s", json.dumps(event))
+
+    # Handle CORS preflight
+    if event.get('httpMethod') == 'OPTIONS':
+        return {'statusCode': 200, 'headers': CORS_HEADERS, 'body': ''}
+
+    session = None
+
+    try:
+        session = get_db()
+
+        products = session.query(Product).order_by(Product.Name.asc()).all()
+
+        product_list = [
+            {
+                'name': p.Name
+            }
+            for p in products
+        ]
+
+        logger.info("Retrieved %d products", len(product_list))
+
+        return {
+            'statusCode': HTTP_OK,
+            'headers': CORS_HEADERS,
+            'body': json.dumps({
+                'products': product_list,
+                'count': len(product_list)
+            })
+        }
+
+    except SQLAlchemyError as e:
+        logger.error("Database error fetching products: %s", str(e), exc_info=True)
+        safe_rollback(session, logger)
+        return error_response(f'Database error: {str(e)}', HTTP_INTERNAL_SERVER_ERROR)
+    except Exception as e:
+        logger.error("Unexpected error: %s", str(e), exc_info=True)
+        safe_rollback(session, logger)
+        return error_response('An unexpected error occurred', HTTP_INTERNAL_SERVER_ERROR)
+    finally:
+        if session:
+            close_db(session)

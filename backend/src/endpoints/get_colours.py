@@ -22,13 +22,11 @@ def lambda_handler(event, context):
     try:
         session = get_db()
 
-        colours = session.query(Colour).order_by(Colour.Id.desc()).all()
+        colours = session.query(Colour).order_by(Colour.Name.asc()).all()
 
         colour_list = [
             {
-                'id': c.Id,
-                'name': c.Name,
-                'created_date': c.CreatedDate.isoformat() if c.CreatedDate else None
+                'name': c.Name
             }
             for c in colours
         ]
