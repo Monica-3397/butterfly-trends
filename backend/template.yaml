@@ -72,7 +72,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: InsertProductFunction
-      CodeUri: backend/src/
+      CodeUri: src/
       Handler: endpoints.post_product.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
@@ -234,7 +234,7 @@ Resources:
                 - kms:Decrypt
               Resource: "*"
       Events:
-        GetColours:
+        GetInventory:
           Type: Api
           Properties:
             Path: /inventory
@@ -259,7 +259,7 @@ Resources:
                 - kms:Decrypt
               Resource: "*"
       Events:
-        GetColours:
+        GetProduct:
           Type: Api
           Properties:
             Path: /products

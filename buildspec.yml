@@ -7,7 +7,7 @@ phases:
     commands:
       - "echo 'Installing Backend Dependencies...'"
       - "python -m pip install --upgrade pip setuptools wheel"
-      - "pip install -r backend/src/requirements.txt"
+      - "python -m pip install cryptography pymysql sqlalchemy boto3"
       - "python -c 'import cryptography; import pymysql; print(\"Host environment check passed\")'"
 
       - "echo 'Installing Frontend Dependencies...'"
@@ -35,8 +35,6 @@ phases:
   post_build:
     commands:
       - "echo 'Packaging SAM template...'"
-      - "sam build"
-
       - "sam package --template-file .aws-sam/build/template.yaml --output-template-file packaged.yaml --s3-bucket $S3_BUCKET"
 
 artifacts:
