@@ -26,7 +26,9 @@ def lambda_handler(event, context):
 
         colour_list = [
             {
-                'name': c.Name
+                'id': c.Id,
+                'name': c.Name,
+                'created_date': c.CreatedDate
             }
             for c in colours
         ]

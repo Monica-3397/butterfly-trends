@@ -28,9 +28,11 @@ def lambda_handler(event, context):
 
         inventory_list = [
             {
-                'Product': i.Product.Name,
-                'Colour': i.Colour.Name,
-                'Quantity': i.Quantity
+                'id': i.Id,
+                'product': i.Product.Name,
+                'colour': i.Colour.Name,
+                'quantity': i.Quantity,
+                'updated_date': i.UpdatedDate
             }
             for i in inventory
         ]
