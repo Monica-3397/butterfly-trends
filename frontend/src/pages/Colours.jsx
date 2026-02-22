@@ -15,9 +15,13 @@ export default function Colours() {
         setLoading(true);
         try {
             const result = await getColours();
-            setColours(result.colours || []);
-        } catch (err) {
-            addToast(err.message || 'Failed to load colours', 'error');
+            if (result.colours && result.colours.length > 0) {
+                setColours(result.colours);
+            }
+        } catch (error) {
+            console.error("API Error:", error);
+            addToast('Failed to fetch colours from server', 'error');
+            setColours([]);
         } finally {
             setLoading(false);
         }
@@ -29,25 +33,30 @@ export default function Colours() {
 
     const handleCreate = async (e) => {
         e.preventDefault();
+        const name = newColourName.trim();
 
-        if (!newColourName.trim()) {
+        if (!name) {
             addToast('Colour name is required', 'error');
             return;
         }
-        if (newColourName.trim().length > 10) {
+        if (name.length > 10) {
             addToast('Colour name must be 10 characters or fewer', 'error');
             return;
         }
 
         setCreating(true);
         try {
-            await createColour(newColourName.trim());
+            await createColour(name);
+
             addToast('Colour created successfully!', 'success');
             setNewColourName('');
             setShowModal(false);
-            fetchColours();
-        } catch (err) {
-            addToast(err.message || 'Failed to create colour', 'error');
+
+            // Refresh the list from the database so we have the real ID and CreatedDate
+            await fetchColours(); 
+        } catch (error) {
+            console.error("Create Error:", error);
+            addToast(error.response?.data?.message || 'Failed to create colour', 'error');
         } finally {
             setCreating(false);
         }

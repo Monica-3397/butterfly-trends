@@ -53,6 +53,9 @@ export const createColour = (name, createdBy = 1) =>
     apiRequest('/colour', { name, created_by: createdBy }, 'POST');
 
 // Products
+export const getProducts = () =>
+    apiRequest('/products', null, 'GET');
+
 export const createProduct = (productName, createdBy = 1) =>
     apiRequest('/product', { product_name: productName, created_by: createdBy }, 'POST');
 
