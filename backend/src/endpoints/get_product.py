@@ -26,7 +26,9 @@ def lambda_handler(event, context):
 
         product_list = [
             {
-                'name': p.Name
+                'id': p.Id,
+                'name': p.Name,
+                'created_date': p.CreatedDate
             }
             for p in products
         ]
