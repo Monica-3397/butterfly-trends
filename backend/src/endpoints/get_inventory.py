@@ -7,6 +7,7 @@ from models.product import Product
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
 from utils.error import error_response, safe_rollback
+from utils.json_serializer import json_serial
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -42,10 +43,7 @@ def lambda_handler(event, context):
         return {
             'statusCode': HTTP_OK,
             'headers': CORS_HEADERS,
-            'body': json.dumps({
-                'inventory': inventory_list,
-                'count': len(inventory_list)
-            })
+            'body': json.dumps({"inventory": inventory_list}, default = json_serial)
         }
 
     except SQLAlchemyError as e:

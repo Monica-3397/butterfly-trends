@@ -1,4 +1,3 @@
-from datetime import date, datetime
 import json
 import logging
 from sqlalchemy.exc import SQLAlchemyError
@@ -6,15 +5,10 @@ from models.colour import Colour
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
 from utils.error import error_response, safe_rollback
+from utils.json_serializer import json_serial
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
-
-def json_serial(obj):
-    """JSON serializer for objects not serializable by default json code"""
-    if isinstance(obj, (datetime, date)):
-        return obj.isoformat()
-    raise TypeError ("Type %s not serializable" % type(obj))
 
 def lambda_handler(event, context):
     """Lambda handler for fetching all colours."""
