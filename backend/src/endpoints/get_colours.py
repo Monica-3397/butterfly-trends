@@ -1,3 +1,4 @@
+from datetime import date, datetime
 import json
 import logging
 from sqlalchemy.exc import SQLAlchemyError
@@ -8,6 +9,12 @@ from utils.error import error_response, safe_rollback
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
+def json_serial(obj):
+    """JSON serializer for objects not serializable by default json code"""
+    if isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    raise TypeError ("Type %s not serializable" % type(obj))
 
 def lambda_handler(event, context):
     """Lambda handler for fetching all colours."""
@@ -38,10 +45,7 @@ def lambda_handler(event, context):
         return {
             'statusCode': HTTP_OK,
             'headers': CORS_HEADERS,
-            'body': json.dumps({
-                'colours': colour_list,
-                'count': len(colour_list)
-            })
+            'body': json.dumps({"colours": colour_list}, default = json_serial)
         }
 
     except SQLAlchemyError as e:
