@@ -140,8 +140,8 @@ export default function Products() {
                                     autoFocus
                                 />
                             </div>
-                            <button type="submit" className="btn btn-create" disabled={loading}>
-                                {loading ? <span className="spinner" /> : 'Create Product'}
+                            <button type="submit" className="btn btn-create" disabled={creating}>
+                                {creating ? <span className="spinner" /> : 'Create Product'}
                             </button>
                         </form>
                     </div>
