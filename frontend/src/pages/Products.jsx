@@ -3,54 +3,71 @@ import { createProduct } from '../services/api';
 import { useToast } from '../components/Toast';
 import { FiPlus, FiX, FiBox } from 'react-icons/fi';
 
-const INITIAL_PRODUCTS = [
-    { id: 1, name: 'Classic Tee', created: '10 Jan 2026' },
-    { id: 2, name: 'Hoodie Deluxe', created: '12 Jan 2026' },
-    { id: 3, name: 'Slim Joggers', created: '15 Jan 2026' },
-    { id: 4, name: 'Varsity Jacket', created: '20 Jan 2026' },
-    { id: 5, name: 'Polo Shirt', created: '25 Jan 2026' },
-    { id: 6, name: 'Cargo Shorts', created: '01 Feb 2026' },
-    { id: 7, name: 'Trench Coat', created: '05 Feb 2026' },
-    { id: 8, name: 'Silk Blouse', created: '10 Feb 2026' },
-];
-
 export default function Products() {
-    const [products, setProducts] = useState(INITIAL_PRODUCTS);
+    const [products, setProducts] = useState([]);
     const [showModal, setShowModal] = useState(false);
-    const [productName, setProductName] = useState('');
+    const [productName, setNewProduct] = useState('');
     const [loading, setLoading] = useState(false);
+    const [creating, setCreating] = useState(false);
     const { addToast } = useToast();
+
+    const fetchProducts= async () => {
+            setLoading(true);
+            try {
+                const result = await getProducts();
+                if (result.products && result.products.length > 0) {
+                    setProducts(result.products);
+                }
+            } catch (error) {
+                console.error("API Error:", error);
+                addToast('Failed to fetch products from server', 'error');
+                setProducts([]);
+            } finally {
+                setLoading(false);
+            }
+        };
+    
+        useEffect(() => {
+            fetchProducts();
+        }, []);
 
     const handleCreate = async (e) => {
         e.preventDefault();
-        if (!productName.trim()) {
+        const name = productName.trim();
+
+        if (!name.trim()) {
             addToast('Product name is required', 'error');
             return;
         }
-        setLoading(true);
-        try {
-            await createProduct(productName.trim());
-            const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            setProducts((prev) => [
-                { id: prev.length + 1, name: productName.trim(), created: today },
-                ...prev,
-            ]);
-            addToast('Product created successfully!', 'success');
-            setProductName('');
-            setShowModal(false);
-        } catch {
-            // simulate success even if API fails (demo mode)
-            const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            setProducts((prev) => [
-                { id: prev.length + 1, name: productName.trim(), created: today },
-                ...prev,
-            ]);
-            addToast('Product created (demo mode)!', 'success');
-            setProductName('');
-            setShowModal(false);
-        } finally {
-            setLoading(false);
+        if(name.length > 100) {
+            addToast('Product name must be 100 characters or fewer', 'error');
+            return;
         }
+
+        setCreating(true);
+        try {
+            await createProduct(name);
+            
+            addToast('Product created successfully!', 'success');
+            setNewProduct('');
+            setShowModal(false);
+
+            // Refresh the list from the database so we have the real ID and CreatedDate
+            await fetchProducts(); 
+        } catch (error) {
+            console.error("Create Error:", error);
+            addToast(error.response?.data?.message || 'Failed to create product', 'error');
+            addToast('Product created (demo mode)!', 'success');
+            
+        } finally {
+            setCreating(false);
+        }
+    };
+
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     };
 
     return (
@@ -89,9 +106,9 @@ export default function Products() {
                         <tbody>
                             {products.map((p, i) => (
                                 <tr key={p.id}>
-                                    <td className="cell-id">{String(i + 1).padStart(2, '0')}</td>
+                                    <td className="cell-id">{p.id}</td>
                                     <td className="cell-name">{p.name}</td>
-                                    <td className="cell-date">{p.created}</td>
+                                    <td className="cell-date">{formatDate(p.created_date)}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -117,7 +134,7 @@ export default function Products() {
                                     type="text"
                                     placeholder="e.g. Summer Linen Shirt"
                                     value={productName}
-                                    onChange={(e) => setProductName(e.target.value)}
+                                    onChange={(e) => setNewProduct(e.target.value)}
                                     maxLength={100}
                                     required
                                     autoFocus

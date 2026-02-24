@@ -31,26 +31,11 @@ function getSwatchColor(name = '') {
     return `hsl(${Math.abs(hash) % 360}, 65%, 60%)`;
 }
 
-const SEED_COLOURS = [
-    { id: 1, name: 'Crimson', created_date: '2026-01-10' },
-    { id: 2, name: 'Navy', created_date: '2026-01-12' },
-    { id: 3, name: 'Emerald', created_date: '2026-01-15' },
-    { id: 4, name: 'Gold', created_date: '2026-01-18' },
-    { id: 5, name: 'Lavender', created_date: '2026-01-20' },
-    { id: 6, name: 'Coral', created_date: '2026-01-25' },
-    { id: 7, name: 'Teal', created_date: '2026-02-01' },
-    { id: 8, name: 'Charcoal', created_date: '2026-02-05' },
-    { id: 9, name: 'Ivory', created_date: '2026-02-08' },
-    { id: 10, name: 'Amber', created_date: '2026-02-10' },
-    { id: 11, name: 'Slate', created_date: '2026-02-12' },
-    { id: 12, name: 'Rose', created_date: '2026-02-15' },
-];
-
 export default function Colours() {
-    const [colours, setColours] = useState(SEED_COLOURS);
+    const [colours, setColours] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [newColourName, setNewColourName] = useState('');
+    const [newColourName, setNewColour] = useState('');
     const [creating, setCreating] = useState(false);
     const { addToast } = useToast();
 
@@ -91,7 +76,7 @@ export default function Colours() {
             await createColour(name);
 
             addToast('Colour created successfully!', 'success');
-            setNewColourName('');
+            setNewColour('');
             setShowModal(false);
 
             // Refresh the list from the database so we have the real ID and CreatedDate
@@ -171,7 +156,7 @@ export default function Colours() {
                                     type="text"
                                     placeholder="e.g. Crimson"
                                     value={newColourName}
-                                    onChange={(e) => setNewColourName(e.target.value)}
+                                    onChange={(e) => setNewColour(e.target.value)}
                                     maxLength={10}
                                     required
                                     autoFocus
