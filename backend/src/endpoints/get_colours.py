@@ -5,6 +5,7 @@ from models.colour import Colour
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
 from utils.error import error_response, safe_rollback
+from utils.json_serializer import json_serial
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -26,7 +27,9 @@ def lambda_handler(event, context):
 
         colour_list = [
             {
-                'name': c.Name
+                'id': c.Id,
+                'name': c.Name,
+                'created_date': c.CreatedDate
             }
             for c in colours
         ]
@@ -36,10 +39,7 @@ def lambda_handler(event, context):
         return {
             'statusCode': HTTP_OK,
             'headers': CORS_HEADERS,
-            'body': json.dumps({
-                'colours': colour_list,
-                'count': len(colour_list)
-            })
+            'body': json.dumps({"colours": colour_list}, default = json_serial)
         }
 
     except SQLAlchemyError as e:
