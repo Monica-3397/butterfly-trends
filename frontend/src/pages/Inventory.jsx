@@ -4,8 +4,8 @@ import { useToast } from '../components/Toast';
 import { FiPlus, FiX, FiLayers } from 'react-icons/fi';
 
 function stockBadge(qty) {
-    if (qty < 50) return { label: 'Low Stock', cls: 'badge-red' };
-    if (qty < 200) return { label: 'Medium', cls: 'badge-yellow' };
+    if (qty < 10) return { label: 'Low Stock', cls: 'badge-red' };
+    if (qty < 30) return { label: 'Medium', cls: 'badge-yellow' };
     return { label: 'In Stock', cls: 'badge-green' };
 }
 
@@ -208,7 +208,7 @@ export default function Inventory() {
                                 />
                             </div>
                             <button type="submit" className="btn btn-create" disabled={creating}>
-                                {creating ? <span className="spinner" /> : 'Add Record'}
+                                {creating ? <span className="spinner" /> : 'Add Stock'}
                             </button>
                         </form>
                     </div>
