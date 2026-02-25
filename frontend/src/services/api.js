@@ -98,11 +98,11 @@ export const getProductSizes = () =>
 export const getInventory = () =>
     apiRequest('/inventory', null, 'GET');
 
-export const createInventory = (productId, colourId, quantity, createdBy = 1) =>
-    apiRequest('/inventory', { product_id: productId, colour_id: colourId, quantity, created_by: createdBy }, 'POST');
+export const createInventory = (productId, colourId, productSizeId, quantity, createdBy = 1) =>
+    apiRequest('/inventory', { product_id: productId, colour_id: colourId, product_size_id: productSizeId, quantity, created_by: createdBy }, 'POST');
 
-export const updateInventory = (id, productId, colourId, quantity, updatedBy = 1) =>
-    apiRequest(`/inventory/${id}`, { id, product_id: productId, colour_id: colourId, quantity, updated_by: updatedBy }, 'PUT');
+export const updateInventory = (id, productId, colourId, productSizeId, quantity, updatedBy = 1) =>
+    apiRequest(`/inventory/${id}`, { id, product_id: productId, colour_id: colourId, product_size_id: productSizeId, quantity, updated_by: updatedBy }, 'PUT');
 
 export const deleteInventory = (id) =>
     apiRequest(`/inventory/${id}`, null, 'DELETE');
