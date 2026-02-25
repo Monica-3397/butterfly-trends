@@ -29,6 +29,7 @@ def lambda_handler(event, context):
         # Extract fields from request body
         product_id = request_body.get('product_id')
         colour_id = request_body.get('colour_id')
+        product_size_id = request_body.get('product_size_id')
         quantity = request_body.get('quantity')
         created_by = request_body.get('created_by', 1)
         
@@ -38,6 +39,8 @@ def lambda_handler(event, context):
             validation_errors.append("product_id is required and must be an integer")
         if colour_id is None or not isinstance(colour_id, int):
             validation_errors.append("colour_id is required and must be an integer")
+        if product_size_id is None or not isinstance(product_size_id, int):
+            validation_errors.append("product_size_id is required and must be an integer")
         if quantity is None or not isinstance(quantity, int):
             validation_errors.append("quantity is required and must be an integer")
             
@@ -54,6 +57,7 @@ def lambda_handler(event, context):
         inventory_item = Inventory(
             ProductId = product_id,
             ColourId = colour_id,
+            Product_Size = product_size_id,
             Quantity = quantity,
             CreatedBy = created_by,
             CreatedDate = datetime.now(),

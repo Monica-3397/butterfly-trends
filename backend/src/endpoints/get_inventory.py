@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from models.inventory import Inventory
 from models.colour import Colour
 from models.product import Product
+from models.product_size import ProductSize
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
 from utils.error import error_response, safe_rollback
@@ -25,15 +26,29 @@ def lambda_handler(event, context):
     try:
         session = get_db()
 
-        inventory = session.query(Inventory, Product.Name.label('product_name'), Colour.Name.label('colour_name'),).join(Colour, Inventory.ColourId == Colour.Id).join(Product, Inventory.ProductId == Product.Id).filter(Inventory.IsDeleted == 0).order_by(Inventory.Id.desc()).all()
+        inventory = session.query(
+            Inventory, 
+            Product.Name.label('product_name'), 
+            Colour.Name.label('colour_name'),
+            ProductSize.Name.label('size_name')
+        ).join(Colour, Inventory.ColourId == Colour.Id)\
+         .join(Product, Inventory.ProductId == Product.Id)\
+         .join(ProductSize, Inventory.Product_Size == ProductSize.Id)\
+         .filter(Inventory.IsDeleted == 0)\
+         .order_by(Inventory.Id.asc())\
+         .all()
 
         inventory_list = [
             {
-                'id': i.Id,
+                'id': i.Inventory.Id,
                 'product': i.product_name,
                 'colour': i.colour_name,
-                'quantity': i.Quantity,
-                'updated_date': i.UpdatedDate
+                'size': i.size_name,
+                'product_id': i.Inventory.ProductId,
+                'colour_id': i.Inventory.ColourId,
+                'product_size_id': i.Inventory.Product_Size,
+                'quantity': i.Inventory.Quantity,
+                'updated_date': i.Inventory.UpdatedDate
             }
             for i in inventory
         ]

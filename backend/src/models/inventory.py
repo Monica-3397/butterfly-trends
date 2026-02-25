@@ -9,6 +9,7 @@ class Inventory(Base):
     Id = Column(Integer, primary_key=True)
     ProductId = Column(Integer)
     ColourId = Column(Integer)
+    Product_Size = Column(Integer)
     Quantity = Column(Integer)
     CreatedBy = Column(Integer)
     CreatedDate = Column(DateTime)

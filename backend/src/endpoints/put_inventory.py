@@ -31,12 +31,13 @@ def lambda_handler(event, context):
 
         product_id = request_body.get('product_id')
         colour_id = request_body.get('colour_id')
+        product_size_id = request_body.get('product_size_id')
         quantity = request_body.get('quantity')
         updated_by = request_body.get('updated_by', 1)
         
         # Validation
-        if product_id is None or colour_id is None or quantity is None:
-            return error_response('product_id, colour_id and quantity are required', HTTP_BAD_REQUEST)
+        if product_id is None or colour_id is None or product_size_id is None or quantity is None:
+            return error_response('product_id, colour_id, product_size_id and quantity are required', HTTP_BAD_REQUEST)
         
         session = get_db()
         
@@ -47,6 +48,7 @@ def lambda_handler(event, context):
             
         inventory.ProductId = product_id
         inventory.ColourId = colour_id
+        inventory.Product_Size = product_size_id
         inventory.Quantity = quantity
         inventory.UpdatedBy = updated_by
         inventory.UpdatedDate = datetime.now()

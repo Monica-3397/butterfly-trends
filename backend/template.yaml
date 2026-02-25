@@ -416,6 +416,31 @@ Resources:
             Method: delete
             RestApiId: !Ref MyApiGateway
 
+  # 15. Get Product Size Function
+  GetProductSizeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetProductSizeFunction
+      CodeUri: src/
+      Handler: endpoints.get_product_size.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        GetProductSize:
+          Type: Api
+          Properties:
+            Path: /product_sizes
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL"
