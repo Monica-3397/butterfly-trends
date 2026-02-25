@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
-import { createProduct, getProducts } from '../services/api';
+import { createProduct, getProducts, updateProduct, deleteProduct } from '../services/api';
 import { useToast } from '../components/Toast';
-import { FiPlus, FiX, FiBox } from 'react-icons/fi';
+import { FiPlus, FiX, FiBox, FiEdit2, FiTrash2 } from 'react-icons/fi';
 
 export default function Products() {
     const [products, setProducts] = useState([]);
     const [showModal, setShowModal] = useState(false);
-    const [productName, setNewProduct] = useState('');
+    const [modalMode, setModalMode] = useState('create'); // 'create' or 'edit'
+    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [productName, setProductName] = useState('');
     const [loading, setLoading] = useState(false);
-    const [creating, setCreating] = useState(false);
+    const [processing, setProcessing] = useState(false);
     const { addToast } = useToast();
 
     const fetchProducts = async () => {
@@ -31,11 +33,25 @@ export default function Products() {
         fetchProducts();
     }, []);
 
-    const handleCreate = async (e) => {
+    const openCreateModal = () => {
+        setModalMode('create');
+        setProductName('');
+        setSelectedProduct(null);
+        setShowModal(true);
+    };
+
+    const openEditModal = (product) => {
+        setModalMode('edit');
+        setProductName(product.name);
+        setSelectedProduct(product);
+        setShowModal(true);
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const name = productName.trim();
 
-        if (!name.trim()) {
+        if (!name) {
             addToast('Product name is required', 'error');
             return;
         }
@@ -44,23 +60,39 @@ export default function Products() {
             return;
         }
 
-        setCreating(true);
+        setProcessing(true);
         try {
-            await createProduct(name);
+            if (modalMode === 'create') {
+                await createProduct(name);
+                addToast('Product created successfully!', 'success');
+            } else {
+                await updateProduct(selectedProduct.id, name);
+                addToast('Product updated successfully!', 'success');
+            }
 
-            addToast('Product created successfully!', 'success');
-            setNewProduct('');
+            setProductName('');
             setShowModal(false);
 
             // Refresh the list from the database so we have the real ID and CreatedDate
             await fetchProducts();
         } catch (error) {
-            console.error("Create Error:", error);
-            addToast(error.response?.data?.message || 'Failed to create product', 'error');
-            addToast('Product created (demo mode)!', 'success');
-
+            console.error("Action Error:", error);
+            addToast(error.message || 'Failed to process request', 'error');
         } finally {
-            setCreating(false);
+            setProcessing(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm('Are you sure you want to delete this product?')) return;
+
+        try {
+            await deleteProduct(id);
+            addToast('Product deleted successfully', 'success');
+            await fetchProducts();
+        } catch (error) {
+            console.error("Delete Error:", error);
+            addToast('Failed to delete product', 'error');
         }
     };
 
@@ -78,7 +110,7 @@ export default function Products() {
                     <h1>Products</h1>
                     <p>Manage your product catalogue.</p>
                 </div>
-                <button className="btn btn-add" onClick={() => setShowModal(true)}>
+                <button className="btn btn-add" onClick={openCreateModal}>
                     <FiPlus size={18} />
                     Add
                 </button>
@@ -108,6 +140,7 @@ export default function Products() {
                                 <th>#</th>
                                 <th>Product Name</th>
                                 <th>Date Added</th>
+                                <th style={{ textAlign: 'right' }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -116,6 +149,14 @@ export default function Products() {
                                     <td className="cell-id">{p.id}</td>
                                     <td className="cell-name">{p.name}</td>
                                     <td className="cell-date">{formatDate(p.created_date)}</td>
+                                    <td className="cell-actions" style={{ textAlign: 'right' }}>
+                                        <button className="action-btn edit" onClick={() => openEditModal(p)} title="Edit">
+                                            <FiEdit2 size={14} />
+                                        </button>
+                                        <button className="action-btn delete" onClick={() => handleDelete(p.id)} title="Delete">
+                                            <FiTrash2 size={14} />
+                                        </button>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
@@ -128,12 +169,12 @@ export default function Products() {
                 <div className="modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>New Product</h2>
+                            <h2>{modalMode === 'create' ? 'New Product' : 'Edit Product'}</h2>
                             <button className="modal-close" onClick={() => setShowModal(false)}>
                                 <FiX size={20} />
                             </button>
                         </div>
-                        <form onSubmit={handleCreate}>
+                        <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label htmlFor="product-name">Product Name</label>
                                 <input
@@ -141,14 +182,14 @@ export default function Products() {
                                     type="text"
                                     placeholder="e.g. Summer Linen Shirt"
                                     value={productName}
-                                    onChange={(e) => setNewProduct(e.target.value)}
+                                    onChange={(e) => setProductName(e.target.value)}
                                     maxLength={100}
                                     required
                                     autoFocus
                                 />
                             </div>
-                            <button type="submit" className="btn btn-create" disabled={creating}>
-                                {creating ? <span className="spinner" /> : 'Create Product'}
+                            <button type="submit" className="btn btn-create" disabled={processing}>
+                                {processing ? <span className="spinner" /> : modalMode === 'create' ? 'Create Product' : 'Update Product'}
                             </button>
                         </form>
                     </div>

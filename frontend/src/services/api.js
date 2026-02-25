@@ -30,6 +30,15 @@ async function apiRequest(endpoint, data, method = 'POST') {
                     { id: 2, product: 'Hoodie Deluxe', colour: 'Emerald', quantity: 95, updated_date: '2025-02-18T16:30:00' },
                 ];
                 result.count = result.inventory.length;
+            } else if (endpoint.includes('/product_sizes')) {
+                result.product_sizes = [
+                    { id: 1, name: 'Mini' },
+                    { id: 2, name: 'Small' },
+                    { id: 3, name: 'Medium' },
+                    { id: 4, name: 'Large' },
+                    { id: 5, name: 'Jumbo' },
+                ];
+                result.count = result.product_sizes.length;
             } else if (endpoint.includes('/login')) {
                 result.user_id = 1;
                 result.username = data?.username || 'admin';
@@ -90,15 +99,19 @@ export const updateProduct = (id, name, updatedBy = 1) =>
 export const deleteProduct = (id) =>
     apiRequest(`/product/${id}`, null, 'DELETE');
 
+// Product Sizes
+export const getProductSizes = () =>
+    apiRequest('/product_sizes', null, 'GET');
+
 // Inventory
 export const getInventory = () =>
     apiRequest('/inventory', null, 'GET');
 
-export const createInventory = (productId, colourId, quantity, createdBy = 1) =>
-    apiRequest('/inventory', { product_id: productId, colour_id: colourId, quantity, created_by: createdBy }, 'POST');
+export const createInventory = (productId, colourId, productSizeId, quantity, createdBy = 1) =>
+    apiRequest('/inventory', { product_id: productId, colour_id: colourId, product_size_id: productSizeId, quantity, created_by: createdBy }, 'POST');
 
-export const updateInventory = (id, productId, colourId, quantity, updatedBy = 1) =>
-    apiRequest(`/inventory/${id}`, { id, product_id: productId, colour_id: colourId, quantity, updated_by: updatedBy }, 'PUT');
+export const updateInventory = (id, productId, colourId, productSizeId, quantity, updatedBy = 1) =>
+    apiRequest(`/inventory/${id}`, { id, product_id: productId, colour_id: colourId, product_size_id: productSizeId, quantity, updated_by: updatedBy }, 'PUT');
 
 export const deleteInventory = (id) =>
     apiRequest(`/inventory/${id}`, null, 'DELETE');

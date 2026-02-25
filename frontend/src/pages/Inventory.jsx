@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { createInventory, getInventory, getProducts, getColours, updateInventory, deleteInventory } from '../services/api';
+import { createInventory, getInventory, getProducts, getColours, updateInventory, deleteInventory, getProductSizes } from '../services/api';
 import { useToast } from '../components/Toast';
 import { FiPlus, FiX, FiLayers, FiEdit2, FiTrash2 } from 'react-icons/fi';
 
@@ -13,12 +13,14 @@ export default function Inventory() {
     const [inventory, setInventory] = useState([]);
     const [products, setProducts] = useState([]);
     const [colours, setColours] = useState([]);
+    const [sizes, setSizes] = useState([]);
     const [loading, setLoading] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [modalMode, setModalMode] = useState('create');
     const [selectedInventory, setSelectedInventory] = useState(null);
     const [productId, setProductId] = useState('');
     const [colourId, setColourId] = useState('');
+    const [productSizeId, setProductSizeId] = useState('');
     const [quantity, setQuantity] = useState('');
     const [processing, setProcessing] = useState(false);
     const { addToast } = useToast();
@@ -40,9 +42,10 @@ export default function Inventory() {
 
     const fetchDropdownData = async () => {
         try {
-            const [pResult, cResult] = await Promise.all([getProducts(), getColours()]);
+            const [pResult, cResult, sResult] = await Promise.all([getProducts(), getColours(), getProductSizes()]);
             if (pResult.products) setProducts(pResult.products);
             if (cResult.colours) setColours(cResult.colours);
+            if (sResult.product_sizes) setSizes(sResult.product_sizes);
         } catch (error) {
             console.error("Fetch Dropdown Data Error:", error);
         }
@@ -57,6 +60,7 @@ export default function Inventory() {
         setModalMode('create');
         setProductId('');
         setColourId('');
+        setProductSizeId('');
         setQuantity('');
         setSelectedInventory(null);
         setShowModal(true);
@@ -69,6 +73,7 @@ export default function Inventory() {
         // but typically the API should return ids.
         setProductId(row.product_id || products.find(p => p.name === row.product)?.id || '');
         setColourId(row.colour_id || colours.find(c => c.name === row.colour)?.id || '');
+        setProductSizeId(row.product_size_id || sizes.find(s => s.name === row.size)?.id || '');
         setQuantity(row.quantity.toString());
         setSelectedInventory(row);
         setShowModal(true);
@@ -79,8 +84,9 @@ export default function Inventory() {
         const qty = parseInt(quantity, 10);
         const pId = parseInt(productId, 10);
         const cId = parseInt(colourId, 10);
+        const sId = parseInt(productSizeId, 10);
 
-        if (!pId || !cId || isNaN(qty) || qty <= 0) {
+        if (!pId || !cId || !sId || isNaN(qty) || qty <= 0) {
             addToast('All fields are required and quantity must be positive', 'error');
             return;
         }
@@ -88,10 +94,10 @@ export default function Inventory() {
         setProcessing(true);
         try {
             if (modalMode === 'create') {
-                await createInventory(pId, cId, qty);
+                await createInventory(pId, cId, sId, qty);
                 addToast('Inventory record added!', 'success');
             } else {
-                await updateInventory(selectedInventory.id, pId, cId, qty);
+                await updateInventory(selectedInventory.id, pId, cId, sId, qty);
                 addToast('Inventory record updated!', 'success');
             }
 
@@ -162,6 +168,7 @@ export default function Inventory() {
                                 <th>#</th>
                                 <th>Product</th>
                                 <th>Colour</th>
+                                <th>Size</th>
                                 <th>Quantity</th>
                                 <th>Stock Status</th>
                                 <th>Last Updated</th>
@@ -176,6 +183,7 @@ export default function Inventory() {
                                         <td className="cell-id">{row.id}</td>
                                         <td className="cell-name">{row.product}</td>
                                         <td>{row.colour}</td>
+                                        <td>{row.size}</td>
                                         <td style={{ fontWeight: 600 }}>{row.quantity.toLocaleString()}</td>
                                         <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
                                         <td className="cell-date">{formatDate(row.updated_date)}</td>
@@ -231,9 +239,23 @@ export default function Inventory() {
                                     onChange={(e) => setColourId(e.target.value)}
                                     required
                                 >
-                                    <option value="">Select a colour…</option>
+                                    <option value="">Select a Colour...</option>
                                     {colours.map((c) => (
                                         <option key={c.id} value={c.id}>{c.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="inv-size">Product Size</label>
+                                <select
+                                    id="inv-size"
+                                    value={productSizeId}
+                                    onChange={(e) => setProductSizeId(e.target.value)}
+                                    required
+                                >
+                                    <option value="">Select a size…</option>
+                                    {sizes.map((s) => (
+                                        <option key={s.id} value={s.id}>{s.name}</option>
                                     ))}
                                 </select>
                             </div>
