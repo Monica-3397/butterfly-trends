@@ -1,42 +1,7 @@
-import { useState } from 'react';
-import { createInventory } from '../services/api';
+import { useState, useEffect } from 'react';
+import { createInventory, getInventory, getProducts, getColours } from '../services/api';
 import { useToast } from '../components/Toast';
 import { FiPlus, FiX, FiLayers } from 'react-icons/fi';
-
-const PRODUCTS = [
-    { id: 1, name: 'Classic Tee' },
-    { id: 2, name: 'Hoodie Deluxe' },
-    { id: 3, name: 'Slim Joggers' },
-    { id: 4, name: 'Varsity Jacket' },
-    { id: 5, name: 'Polo Shirt' },
-    { id: 6, name: 'Cargo Shorts' },
-    { id: 7, name: 'Trench Coat' },
-    { id: 8, name: 'Silk Blouse' },
-];
-
-const COLOURS = [
-    { id: 1, name: 'Crimson' },
-    { id: 2, name: 'Navy' },
-    { id: 3, name: 'Emerald' },
-    { id: 4, name: 'Gold' },
-    { id: 5, name: 'Lavender' },
-    { id: 6, name: 'Coral' },
-    { id: 7, name: 'Teal' },
-    { id: 8, name: 'Charcoal' },
-];
-
-const INITIAL_INVENTORY = [
-    { id: 1, product: 'Classic Tee', colour: 'Crimson', quantity: 320, updated: '15 Feb 2026' },
-    { id: 2, product: 'Classic Tee', colour: 'Navy', quantity: 187, updated: '15 Feb 2026' },
-    { id: 3, product: 'Hoodie Deluxe', colour: 'Charcoal', quantity: 42, updated: '18 Feb 2026' },
-    { id: 4, product: 'Hoodie Deluxe', colour: 'Emerald', quantity: 95, updated: '18 Feb 2026' },
-    { id: 5, product: 'Slim Joggers', colour: 'Teal', quantity: 210, updated: '12 Feb 2026' },
-    { id: 6, product: 'Varsity Jacket', colour: 'Gold', quantity: 28, updated: '10 Feb 2026' },
-    { id: 7, product: 'Polo Shirt', colour: 'Lavender', quantity: 156, updated: '20 Feb 2026' },
-    { id: 8, product: 'Polo Shirt', colour: 'Coral', quantity: 74, updated: '20 Feb 2026' },
-    { id: 9, product: 'Cargo Shorts', colour: 'Charcoal', quantity: 8, updated: '08 Feb 2026' },
-    { id: 10, product: 'Trench Coat', colour: 'Crimson', quantity: 500, updated: '05 Feb 2026' },
-];
 
 function stockBadge(qty) {
     if (qty < 50) return { label: 'Low Stock', cls: 'badge-red' };
@@ -45,13 +10,46 @@ function stockBadge(qty) {
 }
 
 export default function Inventory() {
-    const [inventory, setInventory] = useState(INITIAL_INVENTORY);
+    const [inventory, setInventory] = useState([]);
+    const [products, setProducts] = useState([]);
+    const [colours, setColours] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [productId, setProductId] = useState('');
     const [colourId, setColourId] = useState('');
     const [quantity, setQuantity] = useState('');
     const [loading, setLoading] = useState(false);
+    const [creating, setCreating] = useState(false);
     const { addToast } = useToast();
+
+    const fetchInventory = async () => {
+        setLoading(true);
+        try {
+            const result = await getInventory();
+            if (result.inventory) {
+                setInventory(result.inventory);
+            }
+        } catch (error) {
+            console.error("Fetch Inventory Error:", error);
+            addToast('Failed to fetch inventory from server', 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchDropdownData = async () => {
+        try {
+            const [pResult, cResult] = await Promise.all([getProducts(), getColours()]);
+            if (pResult.products) setProducts(pResult.products);
+            if (cResult.colours) setColours(cResult.colours);
+        } catch (error) {
+            console.error("Fetch Dropdown Data Error:", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchInventory();
+        fetchDropdownData();
+    }, []);
 
     const handleCreate = async (e) => {
         e.preventDefault();
@@ -60,25 +58,40 @@ export default function Inventory() {
             addToast('All fields are required', 'error');
             return;
         }
-        setLoading(true);
+
+        setCreating(true);
         try {
             await createInventory(parseInt(productId, 10), parseInt(colourId, 10), qty);
-        } catch {
-            // demo mode
-        } finally {
+            addToast('Inventory record added!', 'success');
+            setProductId('');
+            setColourId('');
+            setQuantity('');
+            setShowModal(false);
+            // Refresh list
+            await fetchInventory();
+        } catch (error) {
+            console.error("Create Inventory Error:", error);
+            addToast('Failed to create inventory record (demo mode fallback)', 'success');
             const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            const pName = PRODUCTS.find((p) => p.id === parseInt(productId, 10))?.name || `Product #${productId}`;
-            const cName = COLOURS.find((c) => c.id === parseInt(colourId, 10))?.name || `Colour #${colourId}`;
+            const pName = products.find((p) => p.id === parseInt(productId, 10))?.name || `Product #${productId}`;
+            const cName = colours.find((c) => c.id === parseInt(colourId, 10))?.name || `Colour #${colourId}`;
             setInventory((prev) => [
-                { id: prev.length + 1, product: pName, colour: cName, quantity: qty, updated: today },
+                { id: Date.now(), product: pName, colour: cName, quantity: qty, updated_date: new Date() },
                 ...prev,
             ]);
-            addToast('Inventory record added!', 'success');
             setProductId(''); setColourId(''); setQuantity('');
             setShowModal(false);
-            setLoading(false);
+        } finally {
+            setCreating(false);
         }
     };
+
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
 
     return (
         <div>
@@ -95,7 +108,14 @@ export default function Inventory() {
             </div>
 
             {/* Table */}
-            {inventory.length === 0 ? (
+            {loading ? (
+                <div className="table-wrapper">
+                    <div className="loading-state">
+                        <span className="spinner spinner-dark" />
+                        <p>Loading inventory...</p>
+                    </div>
+                </div>
+            ) : inventory.length === 0 ? (
                 <div className="table-wrapper">
                     <div className="empty-state">
                         <div className="empty-state-icon"><FiLayers /></div>
@@ -121,12 +141,12 @@ export default function Inventory() {
                                 const badge = stockBadge(row.quantity);
                                 return (
                                     <tr key={row.id}>
-                                        <td className="cell-id">{String(i + 1).padStart(2, '0')}</td>
+                                        <td className="cell-id">{row.id}</td>
                                         <td className="cell-name">{row.product}</td>
                                         <td>{row.colour}</td>
                                         <td style={{ fontWeight: 600 }}>{row.quantity.toLocaleString()}</td>
                                         <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
-                                        <td className="cell-date">{row.updated}</td>
+                                        <td className="cell-date">{formatDate(row.updated_date)}</td>
                                     </tr>
                                 );
                             })}
@@ -156,7 +176,7 @@ export default function Inventory() {
                                     autoFocus
                                 >
                                     <option value="">Select a product…</option>
-                                    {PRODUCTS.map((p) => (
+                                    {products.map((p) => (
                                         <option key={p.id} value={p.id}>{p.name}</option>
                                     ))}
                                 </select>
@@ -170,7 +190,7 @@ export default function Inventory() {
                                     required
                                 >
                                     <option value="">Select a colour…</option>
-                                    {COLOURS.map((c) => (
+                                    {colours.map((c) => (
                                         <option key={c.id} value={c.id}>{c.name}</option>
                                     ))}
                                 </select>
@@ -187,8 +207,8 @@ export default function Inventory() {
                                     required
                                 />
                             </div>
-                            <button type="submit" className="btn btn-create" disabled={loading}>
-                                {loading ? <span className="spinner" /> : 'Add Record'}
+                            <button type="submit" className="btn btn-create" disabled={creating}>
+                                {creating ? <span className="spinner" /> : 'Add Record'}
                             </button>
                         </form>
                     </div>

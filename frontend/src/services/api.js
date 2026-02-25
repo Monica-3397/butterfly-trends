@@ -60,6 +60,9 @@ export const createProduct = (productName, createdBy = 1) =>
     apiRequest('/product', { name: productName, created_by: createdBy }, 'POST');
 
 // Inventory
+export const getInventory = () =>
+    apiRequest('/inventory', null, 'GET');
+
 export const createInventory = (productId, colourId, quantity, createdBy = 1) =>
     apiRequest('/inventory', { product_id: productId, colour_id: colourId, quantity, created_by: createdBy }, 'POST');
 
