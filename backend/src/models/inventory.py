@@ -14,3 +14,4 @@ class Inventory(Base):
     CreatedDate = Column(DateTime)
     UpdatedBy = Column(Integer)
     UpdatedDate = Column(DateTime)
+    IsDeleted = Column(Integer, default=0)
