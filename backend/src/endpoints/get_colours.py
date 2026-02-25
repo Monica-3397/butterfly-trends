@@ -23,7 +23,7 @@ def lambda_handler(event, context):
     try:
         session = get_db()
 
-        colours = session.query(Colour).order_by(Colour.Name.asc()).all()
+        colours = session.query(Colour).filter(Colour.IsDeleted == 0).order_by(Colour.Name.asc()).all()
 
         colour_list = [
             {

@@ -266,6 +266,156 @@ Resources:
             Method: get
             RestApiId: !Ref MyApiGateway
 
+  # 9. Update Product Function
+  UpdateProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: UpdateProductFunction
+      CodeUri: src/
+      Handler: endpoints.put_product.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PutProduct:
+          Type: Api
+          Properties:
+            Path: /product/{id}
+            Method: put
+            RestApiId: !Ref MyApiGateway
+
+  # 10. Delete Product Function
+  DeleteProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DeleteProductFunction
+      CodeUri: src/
+      Handler: endpoints.delete_product.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        DeleteProduct:
+          Type: Api
+          Properties:
+            Path: /product/{id}
+            Method: delete
+            RestApiId: !Ref MyApiGateway
+
+  # 11. Update Colour Function
+  UpdateColourFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: UpdateColourFunction
+      CodeUri: src/
+      Handler: endpoints.put_colour.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PutColour:
+          Type: Api
+          Properties:
+            Path: /colour/{id}
+            Method: put
+            RestApiId: !Ref MyApiGateway
+
+  # 12. Delete Colour Function
+  DeleteColourFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DeleteColourFunction
+      CodeUri: src/
+      Handler: endpoints.delete_colour.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        DeleteColour:
+          Type: Api
+          Properties:
+            Path: /colour/{id}
+            Method: delete
+            RestApiId: !Ref MyApiGateway
+
+  # 13. Update Inventory Function
+  UpdateInventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: UpdateInventoryFunction
+      CodeUri: src/
+      Handler: endpoints.put_inventory.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        PutInventory:
+          Type: Api
+          Properties:
+            Path: /inventory/{id}
+            Method: put
+            RestApiId: !Ref MyApiGateway
+
+  # 14. Delete Inventory Function
+  DeleteInventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DeleteInventoryFunction
+      CodeUri: src/
+      Handler: endpoints.delete_inventory.lambda_handler
+      Layers:
+        - !Ref DatabaseLibraryLayer
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
+      Events:
+        DeleteInventory:
+          Type: Api
+          Properties:
+            Path: /inventory/{id}
+            Method: delete
+            RestApiId: !Ref MyApiGateway
+
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL"
