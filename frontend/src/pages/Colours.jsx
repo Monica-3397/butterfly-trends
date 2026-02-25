@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { getColours, createColour } from '../services/api';
+import { getColours, createColour, updateColour, deleteColour } from '../services/api';
 import { useToast } from '../components/Toast';
-import { FiPlus, FiX, FiDroplet } from 'react-icons/fi';
+import { FiPlus, FiX, FiDroplet, FiEdit2, FiTrash2 } from 'react-icons/fi';
 
 // Maps common colour names to CSS colour values for the swatch dot
 const COLOUR_MAP = {
@@ -35,15 +35,17 @@ export default function Colours() {
     const [colours, setColours] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [newColourName, setNewColour] = useState('');
-    const [creating, setCreating] = useState(false);
+    const [modalMode, setModalMode] = useState('create'); // 'create' or 'edit'
+    const [selectedColour, setSelectedColour] = useState(null);
+    const [colourName, setColourName] = useState('');
+    const [processing, setProcessing] = useState(false);
     const { addToast } = useToast();
 
     const fetchColours = async () => {
         setLoading(true);
         try {
             const result = await getColours();
-            if (result.colours && result.colours.length > 0) {
+            if (result.colours) {
                 setColours(result.colours);
             }
         } catch (error) {
@@ -59,9 +61,23 @@ export default function Colours() {
         fetchColours();
     }, []);
 
-    const handleCreate = async (e) => {
+    const openCreateModal = () => {
+        setModalMode('create');
+        setColourName('');
+        setSelectedColour(null);
+        setShowModal(true);
+    };
+
+    const openEditModal = (colour) => {
+        setModalMode('edit');
+        setColourName(colour.name);
+        setSelectedColour(colour);
+        setShowModal(true);
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const name = newColourName.trim();
+        const name = colourName.trim();
 
         if (!name) {
             addToast('Colour name is required', 'error');
@@ -71,21 +87,38 @@ export default function Colours() {
             addToast('Colour name must be 10 characters or fewer', 'error');
             return;
         }
-        setCreating(true);
+
+        setProcessing(true);
         try {
-            await createColour(name);
+            if (modalMode === 'create') {
+                await createColour(name);
+                addToast('Colour created successfully!', 'success');
+            } else {
+                await updateColour(selectedColour.id, name);
+                addToast('Colour updated successfully!', 'success');
+            }
 
-            addToast('Colour created successfully!', 'success');
-            setNewColour('');
+            setColourName('');
             setShowModal(false);
-
-            // Refresh the list from the database so we have the real ID and CreatedDate
-            await fetchColours(); 
+            await fetchColours();
         } catch (error) {
-            console.error("Create Error:", error);
-            addToast(error.response?.data?.message || 'Failed to create colour', 'error');
+            console.error("Action Error:", error);
+            addToast(error.message || 'Failed to process request', 'error');
         } finally {
-            setCreating(false);
+            setProcessing(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm('Are you sure you want to delete this colour?')) return;
+
+        try {
+            await deleteColour(id);
+            addToast('Colour deleted successfully', 'success');
+            await fetchColours();
+        } catch (error) {
+            console.error("Delete Error:", error);
+            addToast('Failed to delete colour', 'error');
         }
     };
 
@@ -102,7 +135,7 @@ export default function Colours() {
                     <h1>Colours</h1>
                     <p>Manage colour options for your products.</p>
                 </div>
-                <button className="btn btn-add" onClick={() => setShowModal(true)}>
+                <button className="btn btn-add" onClick={openCreateModal}>
                     <FiPlus size={18} />
                     Add
                 </button>
@@ -128,6 +161,14 @@ export default function Colours() {
                                 style={{ background: getSwatchColor(colour.name) }}
                             >
                                 <div className="colour-swatch-dot" style={{ background: getSwatchColor(colour.name) }} />
+                                <div className="card-actions">
+                                    <button className="action-btn edit" onClick={() => openEditModal(colour)} title="Edit">
+                                        <FiEdit2 size={14} />
+                                    </button>
+                                    <button className="action-btn delete" onClick={() => handleDelete(colour.id)} title="Delete">
+                                        <FiTrash2 size={14} />
+                                    </button>
+                                </div>
                             </div>
                             <div className="colour-info">
                                 <h3>{colour.name}</h3>
@@ -143,40 +184,40 @@ export default function Colours() {
                 <div className="modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>New Colour</h2>
+                            <h2>{modalMode === 'create' ? 'New Colour' : 'Edit Colour'}</h2>
                             <button className="modal-close" onClick={() => setShowModal(false)}>
                                 <FiX size={20} />
                             </button>
                         </div>
-                        <form onSubmit={handleCreate}>
+                        <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label htmlFor="modal-colour-name">Colour Name</label>
                                 <input
                                     id="modal-colour-name"
                                     type="text"
                                     placeholder="e.g. Crimson"
-                                    value={newColourName}
-                                    onChange={(e) => setNewColour(e.target.value)}
+                                    value={colourName}
+                                    onChange={(e) => setColourName(e.target.value)}
                                     maxLength={10}
                                     required
                                     autoFocus
                                 />
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                                    {newColourName.trim() && (
+                                    {colourName.trim() && (
                                         <span style={{
                                             display: 'inline-block',
                                             width: 20, height: 20,
                                             borderRadius: '50%',
-                                            background: getSwatchColor(newColourName),
+                                            background: getSwatchColor(colourName),
                                             border: '2px solid #e8dffe',
                                             flexShrink: 0,
                                         }} />
                                     )}
-                                    <div className="char-count" style={{ marginTop: 0 }}>{newColourName.length}/10</div>
+                                    <div className="char-count" style={{ marginTop: 0 }}>{colourName.length}/10</div>
                                 </div>
                             </div>
-                            <button type="submit" className="btn btn-create" disabled={creating}>
-                                {creating ? <span className="spinner" /> : 'Create Colour'}
+                            <button type="submit" className="btn btn-create" disabled={processing}>
+                                {processing ? <span className="spinner" /> : modalMode === 'create' ? 'Create Colour' : 'Update Colour'}
                             </button>
                         </form>
                     </div>

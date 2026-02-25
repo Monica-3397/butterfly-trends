@@ -23,7 +23,7 @@ def lambda_handler(event, context):
     try:
         session = get_db()
 
-        products = session.query(Product).order_by(Product.Name.asc()).all()
+        products = session.query(Product).filter(Product.IsDeleted == 0).order_by(Product.Id.desc()).all()
 
         product_list = [
             {

@@ -25,13 +25,13 @@ def lambda_handler(event, context):
     try:
         session = get_db()
 
-        inventory = session.query(Inventory).join(Colour, Inventory.ColourId == Colour.Id).join(Product, Inventory.ProductId == Product.Id).order_by(Inventory.Id.desc()).all()
+        inventory = session.query(Inventory, Product.Name.label('product_name'), Colour.Name.label('colour_name'),).join(Colour, Inventory.ColourId == Colour.Id).join(Product, Inventory.ProductId == Product.Id).filter(Inventory.IsDeleted == 0).order_by(Inventory.Id.desc()).all()
 
         inventory_list = [
             {
                 'id': i.Id,
-                'product': i.Product.Name,
-                'colour': i.Colour.Name,
+                'product': i.product_name,
+                'colour': i.colour_name,
                 'quantity': i.Quantity,
                 'updated_date': i.UpdatedDate
             }

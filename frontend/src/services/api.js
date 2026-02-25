@@ -3,23 +3,42 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 async function apiRequest(endpoint, data, method = 'POST') {
     if (!API_BASE_URL) {
         // Simulate success when no API URL is configured (local dev)
-        return new Promise((resolve) =>
-            setTimeout(() => resolve({
-                message: 'Success (simulated — no API URL configured)',
-                id: Math.floor(Math.random() * 1000),
-                colours: [
-                    { id: 1, name: 'Red', created_date: '2025-01-15T10:30:00' },
-                    { id: 2, name: 'Blue', created_date: '2025-01-16T11:00:00' },
-                    { id: 3, name: 'Green', created_date: '2025-01-17T09:45:00' },
-                ],
-                count: 3,
-                // Simulated login response
-                user_id: 1,
-                username: data?.username || 'admin',
-                name: data?.username === 'admin' ? 'Administrator' : 'Manager User',
-                role: data?.username === 'admin' ? 'admin' : 'manager'
-            }), 800)
-        );
+        return new Promise((resolve) => {
+            const result = {
+                message: `Success (simulated ${method} — no API URL configured)`,
+                id: data?.id || Math.floor(Math.random() * 1000)
+            };
+
+            // Return specific data based on the endpoint
+            if (endpoint.includes('/colours')) {
+                result.colours = [
+                    { id: 1, name: 'Crimson', created_date: '2025-01-15T10:30:00' },
+                    { id: 2, name: 'Navy', created_date: '2025-01-16T11:00:00' },
+                    { id: 3, name: 'Emerald', created_date: '2025-01-17T09:45:00' },
+                ];
+                result.count = result.colours.length;
+            } else if (endpoint.includes('/products')) {
+                result.products = [
+                    { id: 1, name: 'Classic Tee', created_date: '2025-01-10T09:00:00' },
+                    { id: 2, name: 'Hoodie Deluxe', created_date: '2025-01-12T14:20:00' },
+                    { id: 3, name: 'Slim Joggers', created_date: '2025-01-15T11:45:00' },
+                ];
+                result.count = result.products.length;
+            } else if (endpoint.includes('/inventory')) {
+                result.inventory = [
+                    { id: 1, product: 'Classic Tee', colour: 'Crimson', quantity: 320, updated_date: '2025-02-15T10:00:00' },
+                    { id: 2, product: 'Hoodie Deluxe', colour: 'Emerald', quantity: 95, updated_date: '2025-02-18T16:30:00' },
+                ];
+                result.count = result.inventory.length;
+            } else if (endpoint.includes('/login')) {
+                result.user_id = 1;
+                result.username = data?.username || 'admin';
+                result.name = data?.username === 'admin' ? 'Administrator' : 'Manager User';
+                result.role = data?.username === 'admin' ? 'admin' : 'manager';
+            }
+
+            setTimeout(() => resolve(result), 500);
+        });
     }
 
     const options = {
@@ -52,6 +71,12 @@ export const getColours = () =>
 export const createColour = (name, createdBy = 1) =>
     apiRequest('/colour', { name, created_by: createdBy }, 'POST');
 
+export const updateColour = (id, name, updatedBy = 1) =>
+    apiRequest(`/colour/${id}`, { id, name, updated_by: updatedBy }, 'PUT');
+
+export const deleteColour = (id) =>
+    apiRequest(`/colour/${id}`, null, 'DELETE');
+
 // Products
 export const getProducts = () =>
     apiRequest('/products', null, 'GET');
@@ -59,12 +84,24 @@ export const getProducts = () =>
 export const createProduct = (productName, createdBy = 1) =>
     apiRequest('/product', { name: productName, created_by: createdBy }, 'POST');
 
+export const updateProduct = (id, name, updatedBy = 1) =>
+    apiRequest(`/product/${id}`, { id, name, updated_by: updatedBy }, 'PUT');
+
+export const deleteProduct = (id) =>
+    apiRequest(`/product/${id}`, null, 'DELETE');
+
 // Inventory
 export const getInventory = () =>
     apiRequest('/inventory', null, 'GET');
 
 export const createInventory = (productId, colourId, quantity, createdBy = 1) =>
     apiRequest('/inventory', { product_id: productId, colour_id: colourId, quantity, created_by: createdBy }, 'POST');
+
+export const updateInventory = (id, productId, colourId, quantity, updatedBy = 1) =>
+    apiRequest(`/inventory/${id}`, { id, product_id: productId, colour_id: colourId, quantity, updated_by: updatedBy }, 'PUT');
+
+export const deleteInventory = (id) =>
+    apiRequest(`/inventory/${id}`, null, 'DELETE');
 
 // Orders
 export const createOrder = (productId, quantity, customMessage = '', createdBy = 1) =>
