@@ -10,4 +10,4 @@ ALTER TABLE Inventory MODIFY COLUMN Product_Size INT NOT NULL;
 -- 4. Add the constraint
 ALTER TABLE Inventory
 ADD CONSTRAINT FK_Inventory_Size 
-FOREIGN KEY (Product_Size) REFERENCES Size(ID);
+FOREIGN KEY (Product_Size) REFERENCES Product_Size(ID);
