@@ -1324,3 +1324,88 @@ body {
   margin-top: 4px;
   font-weight: 400;
 }
+
+/* ===== Action Buttons & Interactive Elements ===== */
+.card-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: all var(--transition-normal);
+  z-index: 10;
+}
+
+.colour-card:hover .card-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.action-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  backdrop-filter: blur(4px);
+  color: white;
+}
+
+.action-btn.edit {
+  background: rgba(191, 167, 254, 0.8);
+}
+
+.action-btn.edit:hover {
+  background: var(--purple-600);
+  transform: scale(1.1);
+}
+
+.action-btn.delete {
+  background: rgba(224, 92, 96, 0.8);
+}
+
+.action-btn.delete:hover {
+  background: #E05C60;
+  transform: scale(1.1);
+}
+
+.icon-btn-action {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--purple-100);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--purple-400);
+}
+
+.icon-btn-action:hover {
+  border-color: var(--purple-300);
+  background: var(--purple-50);
+  transform: translateY(-1px);
+}
+
+.icon-btn-action.edit:hover {
+  color: var(--purple-600);
+  background: var(--purple-100);
+}
+
+.icon-btn-action.delete:hover {
+  color: #E05C60;
+  background: rgba(255, 161, 164, 0.1);
+}
+
+.colour-swatch {
+  position: relative;
+  overflow: hidden;
+}
