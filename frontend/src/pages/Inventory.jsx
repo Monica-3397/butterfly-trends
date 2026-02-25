@@ -172,7 +172,8 @@ export default function Inventory() {
                                 <th>Quantity</th>
                                 <th>Stock Status</th>
                                 <th>Last Updated</th>
-                                <th style={{ textAlign: 'right' }}>Actions</th>
+                                <th style={{ width: '40px' }}></th>
+                                <th style={{ width: '40px' }}></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -187,15 +188,15 @@ export default function Inventory() {
                                         <td style={{ fontWeight: 600 }}>{row.quantity.toLocaleString()}</td>
                                         <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
                                         <td className="cell-date">{formatDate(row.updated_date)}</td>
+                                        <td style={{ textAlign: 'right', paddingRight: 0 }}>
+                                            <button className="icon-btn-action edit" onClick={() => openEditModal(row)} title="Edit">
+                                                <FiEdit2 size={16} />
+                                            </button>
+                                        </td>
                                         <td style={{ textAlign: 'right' }}>
-                                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                                                <button className="icon-btn-action edit" onClick={() => openEditModal(row)} title="Edit">
-                                                    <FiEdit2 size={16} />
-                                                </button>
-                                                <button className="icon-btn-action delete" onClick={() => handleDelete(row.id)} title="Delete">
-                                                    <FiTrash2 size={16} />
-                                                </button>
-                                            </div>
+                                            <button className="icon-btn-action delete" onClick={() => handleDelete(row.id)} title="Delete">
+                                                <FiTrash2 size={16} />
+                                            </button>
                                         </td>
                                     </tr>
                                 );

@@ -68,7 +68,8 @@ def run_migrations():
             files = sorted([f for f in os.listdir(folder) if f.endswith('.sql')])
             for filename in files:
                 # Use the relative path or just filename as the unique key
-                unique_key = os.path.join(folder, filename)
+                # Normalize path separators to forward slashes for cross-OS consistency
+                unique_key = os.path.join(folder, filename).replace('\\', '/')
                 
                 # Check if already executed
                 if is_already_applied(engine, unique_key):

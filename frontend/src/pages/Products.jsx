@@ -140,7 +140,8 @@ export default function Products() {
                                 <th>#</th>
                                 <th>Product Name</th>
                                 <th>Date Added</th>
-                                <th style={{ textAlign: 'right' }}>Actions</th>
+                                <th style={{ width: '40px' }}></th>
+                                <th style={{ width: '40px' }}></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,10 +150,12 @@ export default function Products() {
                                     <td className="cell-id">{p.id}</td>
                                     <td className="cell-name">{p.name}</td>
                                     <td className="cell-date">{formatDate(p.created_date)}</td>
-                                    <td className="cell-actions" style={{ textAlign: 'right' }}>
+                                    <td style={{ textAlign: 'center', paddingRight: 0 }}>
                                         <button className="action-btn edit" onClick={() => openEditModal(p)} title="Edit">
                                             <FiEdit2 size={14} />
                                         </button>
+                                    </td>
+                                    <td style={{ textAlign: 'center' }}>
                                         <button className="action-btn delete" onClick={() => handleDelete(p.id)} title="Delete">
                                             <FiTrash2 size={14} />
                                         </button>
