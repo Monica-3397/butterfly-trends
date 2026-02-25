@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { createProduct } from '../services/api';
+import { useState, useEffect } from 'react';
+import { createProduct, getProducts } from '../services/api';
 import { useToast } from '../components/Toast';
 import { FiPlus, FiX, FiBox } from 'react-icons/fi';
 
@@ -11,25 +11,25 @@ export default function Products() {
     const [creating, setCreating] = useState(false);
     const { addToast } = useToast();
 
-    const fetchProducts= async () => {
-            setLoading(true);
-            try {
-                const result = await getProducts();
-                if (result.products && result.products.length > 0) {
-                    setProducts(result.products);
-                }
-            } catch (error) {
-                console.error("API Error:", error);
-                addToast('Failed to fetch products from server', 'error');
-                setProducts([]);
-            } finally {
-                setLoading(false);
+    const fetchProducts = async () => {
+        setLoading(true);
+        try {
+            const result = await getProducts();
+            if (result.products) {
+                setProducts(result.products);
             }
-        };
-    
-        useEffect(() => {
-            fetchProducts();
-        }, []);
+        } catch (error) {
+            console.error("API Error:", error);
+            addToast('Failed to fetch products from server', 'error');
+            setProducts([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
 
     const handleCreate = async (e) => {
         e.preventDefault();
@@ -39,7 +39,7 @@ export default function Products() {
             addToast('Product name is required', 'error');
             return;
         }
-        if(name.length > 100) {
+        if (name.length > 100) {
             addToast('Product name must be 100 characters or fewer', 'error');
             return;
         }
@@ -47,18 +47,18 @@ export default function Products() {
         setCreating(true);
         try {
             await createProduct(name);
-            
+
             addToast('Product created successfully!', 'success');
             setNewProduct('');
             setShowModal(false);
 
             // Refresh the list from the database so we have the real ID and CreatedDate
-            await fetchProducts(); 
+            await fetchProducts();
         } catch (error) {
             console.error("Create Error:", error);
             addToast(error.response?.data?.message || 'Failed to create product', 'error');
             addToast('Product created (demo mode)!', 'success');
-            
+
         } finally {
             setCreating(false);
         }
@@ -85,7 +85,14 @@ export default function Products() {
             </div>
 
             {/* Products Table */}
-            {products.length === 0 ? (
+            {loading ? (
+                <div className="table-wrapper">
+                    <div className="loading-state">
+                        <span className="spinner spinner-dark" />
+                        <p>Loading products...</p>
+                    </div>
+                </div>
+            ) : products.length === 0 ? (
                 <div className="table-wrapper">
                     <div className="empty-state">
                         <div className="empty-state-icon"><FiBox /></div>
