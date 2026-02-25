@@ -37,7 +37,8 @@ def lambda_handler(event, context):
             CreatedBy = created_by,
             CreatedDate = datetime.now(),
             UpdatedBy = created_by,
-            UpdatedDate = datetime.now()
+            UpdatedDate = datetime.now(),
+            IsDeleted = 0
         )
         
         session.add(new_colour)
