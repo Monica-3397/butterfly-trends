@@ -1,0 +1,9 @@
+CREATE TABLE Product_Size (
+    ID INT NOT NULL AUTO_INCREMENT,
+    Name VARCHAR(10) NOT NULL,
+    CreatedBy INT NOT NULL,
+    CreatedDate DATETIME NOT NULL,
+    UpdatedBy INT NOT NULL,
+    UpdatedDate DATETIME NOT NULL,
+    PRIMARY KEY (ID)
+);
