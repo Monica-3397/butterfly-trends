@@ -3,17 +3,26 @@ import sys
 import logging
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError 
+
 # --- PATH FIX START ---
 # Get the absolute path of the directory where apply_migrations.py is located
 current_dir = os.path.dirname(os.path.abspath(__file__))
 # Add that directory to the system path
 sys.path.append(current_dir)
 # --- PATH FIX END ---
+
 from db_connection.database import _get_engine
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# MySQL Error Codes to gracefully ignore during migrations
+# 1050: Table already exists
+# 1060: Column already exists
+# 1061: Duplicate key name (Index/Foreign Key already exists)
+# 1062: Duplicate entry (DML level)
+IGNORABLE_MYSQL_ERRORS = [1050, 1060, 1061, 1062]
 
 def ensure_history_table(engine):
     """Creates the Migration_History table if it doesn't exist."""
@@ -78,20 +87,27 @@ def run_migrations():
                         # Note: This is a basic split; it may struggle with semicolons inside strings
                         for statement in sql_content.split(';'):
                             clean_statement = statement.strip()
-                            if clean_statement:
+                            if not clean_statement:
+                                continue
+                                
+                            try:
                                 connection.execute(text(clean_statement))
+                            except OperationalError as e:
+                                error_code = e.orig.args[0]
+                                if error_code in IGNORABLE_MYSQL_ERRORS:
+                                    logger.warning(f"Statement in {filename} skipped: MySQL Error {error_code} (Object already exists).")
+                                else:
+                                    # Real error, re-raise to stop migration
+                                    raise e
+                        
                         connection.commit()
                     
-                    # Log success to DB
+                    # Log success to DB only if the whole file (or ignorable parts) finished
                     mark_as_applied(engine, unique_key)
 
-                except OperationalError as e:
-                    # 1050 is MySQL for "Table already exists"
-                    if e.orig.args[0] == 1050:
-                        logger.warning(f"Table in {filename} already exists. Marking as applied to skip next time.")
-                        mark_as_applied(engine, unique_key)
-                    else:
-                        raise e
+                except Exception as e:
+                    # If we reach here, it's a non-ignorable error
+                    raise e
         
         logger.info("Migrations finished successfully!")
         

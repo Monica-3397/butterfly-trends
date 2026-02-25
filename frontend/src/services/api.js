@@ -77,6 +77,12 @@ export const updateColour = (id, name, updatedBy = 1) =>
 export const deleteColour = (id) =>
     apiRequest(`/colour/${id}`, null, 'DELETE');
 
+export const updateColour = (id, name, updatedBy = 1) =>
+    apiRequest(`/colour/${id}`, { id, name, updated_by: updatedBy }, 'PUT');
+
+export const deleteColour = (id) =>
+    apiRequest(`/colour/${id}`, null, 'DELETE');
+
 // Products
 export const getProducts = () =>
     apiRequest('/products', null, 'GET');

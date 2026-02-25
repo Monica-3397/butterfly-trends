@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { createInventory, getInventory, getProducts, getColours, updateInventory, deleteInventory } from '../services/api';
 import { useToast } from '../components/Toast';
 import { FiPlus, FiX, FiLayers, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiX, FiLayers, FiEdit2, FiTrash2 } from 'react-icons/fi';
 
 function stockBadge(qty) {
-    if (qty < 50) return { label: 'Low Stock', cls: 'badge-red' };
-    if (qty < 200) return { label: 'Medium', cls: 'badge-yellow' };
+    if (qty < 10) return { label: 'Low Stock', cls: 'badge-red' };
+    if (qty < 30) return { label: 'Medium', cls: 'badge-yellow' };
     return { label: 'In Stock', cls: 'badge-green' };
 }
 
@@ -17,9 +18,13 @@ export default function Inventory() {
     const [showModal, setShowModal] = useState(false);
     const [modalMode, setModalMode] = useState('create');
     const [selectedInventory, setSelectedInventory] = useState(null);
+    const [modalMode, setModalMode] = useState('create');
+    const [selectedInventory, setSelectedInventory] = useState(null);
     const [productId, setProductId] = useState('');
     const [colourId, setColourId] = useState('');
+    const [productSizeId, setProductSizeId] = useState('');
     const [quantity, setQuantity] = useState('');
+    const [processing, setProcessing] = useState(false);
     const [processing, setProcessing] = useState(false);
     const { addToast } = useToast();
 
@@ -40,9 +45,10 @@ export default function Inventory() {
 
     const fetchDropdownData = async () => {
         try {
-            const [pResult, cResult] = await Promise.all([getProducts(), getColours()]);
+            const [pResult, cResult, sResult] = await Promise.all([getProducts(), getColours(), getProductSizes()]);
             if (pResult.products) setProducts(pResult.products);
             if (cResult.colours) setColours(cResult.colours);
+            if (sResult.product_sizes) setSizes(sResult.product_sizes);
         } catch (error) {
             console.error("Fetch Dropdown Data Error:", error);
         }
@@ -86,6 +92,7 @@ export default function Inventory() {
         }
 
         setProcessing(true);
+        setProcessing(true);
         try {
             if (modalMode === 'create') {
                 await createInventory(pId, cId, qty);
@@ -100,7 +107,23 @@ export default function Inventory() {
         } catch (error) {
             console.error("Action Error:", error);
             addToast(error.message || 'Failed to process request', 'error');
+            console.error("Action Error:", error);
+            addToast(error.message || 'Failed to process request', 'error');
         } finally {
+            setProcessing(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm('Are you sure you want to delete this inventory record?')) return;
+
+        try {
+            await deleteInventory(id);
+            addToast('Inventory record deleted', 'success');
+            await fetchInventory();
+        } catch (error) {
+            console.error("Delete Error:", error);
+            addToast('Failed to delete inventory record', 'error');
             setProcessing(false);
         }
     };
@@ -133,6 +156,7 @@ export default function Inventory() {
                     <p>Track stock levels across all products and colours.</p>
                 </div>
                 <button className="btn btn-add" onClick={openCreateModal}>
+                <button className="btn btn-add" onClick={openCreateModal}>
                     <FiPlus size={18} />
                     Add
                 </button>
@@ -162,13 +186,16 @@ export default function Inventory() {
                                 <th>#</th>
                                 <th>Product</th>
                                 <th>Colour</th>
+                                <th>Size</th>
                                 <th>Quantity</th>
                                 <th>Stock Status</th>
                                 <th>Last Updated</th>
                                 <th style={{ textAlign: 'right' }}>Actions</th>
+                                <th style={{ textAlign: 'right' }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {inventory.map((row) => {
                             {inventory.map((row) => {
                                 const badge = stockBadge(row.quantity);
                                 return (
@@ -176,9 +203,20 @@ export default function Inventory() {
                                         <td className="cell-id">{row.id}</td>
                                         <td className="cell-name">{row.product}</td>
                                         <td>{row.colour}</td>
+                                        <td>{row.size}</td>
                                         <td style={{ fontWeight: 600 }}>{row.quantity.toLocaleString()}</td>
                                         <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
                                         <td className="cell-date">{formatDate(row.updated_date)}</td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                                                <button className="icon-btn-action edit" onClick={() => openEditModal(row)} title="Edit">
+                                                    <FiEdit2 size={16} />
+                                                </button>
+                                                <button className="icon-btn-action delete" onClick={() => handleDelete(row.id)} title="Delete">
+                                                    <FiTrash2 size={16} />
+                                                </button>
+                                            </div>
+                                        </td>
                                         <td style={{ textAlign: 'right' }}>
                                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                                                 <button className="icon-btn-action edit" onClick={() => openEditModal(row)} title="Edit">
@@ -203,10 +241,12 @@ export default function Inventory() {
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2>{modalMode === 'create' ? 'Add Inventory Record' : 'Edit Inventory Record'}</h2>
+                            <h2>{modalMode === 'create' ? 'Add Inventory Record' : 'Edit Inventory Record'}</h2>
                             <button className="modal-close" onClick={() => setShowModal(false)}>
                                 <FiX size={20} />
                             </button>
                         </div>
+                        <form onSubmit={handleSubmit}>
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label htmlFor="inv-product">Product</label>
@@ -231,9 +271,23 @@ export default function Inventory() {
                                     onChange={(e) => setColourId(e.target.value)}
                                     required
                                 >
-                                    <option value="">Select a colour…</option>
+                                    <option value="">Select a Colour...</option>
                                     {colours.map((c) => (
                                         <option key={c.id} value={c.id}>{c.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="inv-size">Product Size</label>
+                                <select
+                                    id="inv-size"
+                                    value={productSizeId}
+                                    onChange={(e) => setProductSizeId(e.target.value)}
+                                    required
+                                >
+                                    <option value="">Select a size…</option>
+                                    {sizes.map((s) => (
+                                        <option key={s.id} value={s.id}>{s.name}</option>
                                     ))}
                                 </select>
                             </div>
@@ -249,6 +303,8 @@ export default function Inventory() {
                                     required
                                 />
                             </div>
+                            <button type="submit" className="btn btn-create" disabled={processing}>
+                                {processing ? <span className="spinner" /> : modalMode === 'create' ? 'Add Record' : 'Update Record'}
                             <button type="submit" className="btn btn-create" disabled={processing}>
                                 {processing ? <span className="spinner" /> : modalMode === 'create' ? 'Add Record' : 'Update Record'}
                             </button>
