@@ -1,5 +1,7 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getProducts, getColours, getInventory } from '../services/api';
 import {
     FiBox,
     FiDroplet,
@@ -8,42 +10,9 @@ import {
     FiTrendingUp,
     FiTrendingDown,
     FiClock,
+    FiChevronLeft,
+    FiChevronRight
 } from 'react-icons/fi';
-
-const kpiData = [
-    {
-        label: 'Total Products',
-        value: '18',
-        icon: <FiBox />,
-        iconClass: 'purple',
-        badge: '+3 this month',
-        badgeClass: 'up',
-    },
-    {
-        label: 'Colour Options',
-        value: '12',
-        icon: <FiDroplet />,
-        iconClass: 'teal',
-        badge: '+2 this month',
-        badgeClass: 'up',
-    },
-    {
-        label: 'Units in Stock',
-        value: '1,240',
-        icon: <FiLayers />,
-        iconClass: 'green',
-        badge: '−85 vs last month',
-        badgeClass: 'down',
-    },
-    {
-        label: 'Pending Orders',
-        value: '7',
-        icon: <FiShoppingCart />,
-        iconClass: 'coral',
-        badge: '+7 this week',
-        badgeClass: 'up',
-    },
-];
 
 const quickActions = [
     { to: '/products', label: 'Products', desc: 'Manage catalogue', icon: <FiBox /> },
@@ -69,6 +38,71 @@ function getGreeting() {
 
 export default function Dashboard() {
     const { user } = useAuth();
+    const [stats, setStats] = useState({ products: 0, colours: 0, stock: 0 });
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            setLoading(true);
+            try {
+                const [pRes, cRes, iRes] = await Promise.all([
+                    getProducts(),
+                    getColours(),
+                    getInventory()
+                ]);
+
+                const totalProducts = pRes.products?.length || 0;
+                const totalColours = cRes.colours?.length || 0;
+                const totalStock = iRes.inventory?.reduce((acc, item) => acc + (item.quantity || 0), 0) || 0;
+
+                setStats({
+                    products: totalProducts,
+                    colours: totalColours,
+                    stock: totalStock
+                });
+            } catch (error) {
+                console.error("Dashboard Fetch Error:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchStats();
+    }, []);
+
+    const kpiCards = [
+        {
+            label: 'Total Products',
+            value: loading ? '...' : stats.products.toLocaleString(),
+            icon: <FiBox />,
+            iconClass: 'purple',
+            badge: '+3 this month',
+            badgeClass: 'up',
+        },
+        {
+            label: 'Colour Options',
+            value: loading ? '...' : stats.colours.toLocaleString(),
+            icon: <FiDroplet />,
+            iconClass: 'teal',
+            badge: '+2 this month',
+            badgeClass: 'up',
+        },
+        {
+            label: 'Units in Stock',
+            value: loading ? '...' : stats.stock.toLocaleString(),
+            icon: <FiLayers />,
+            iconClass: 'green',
+            badge: '−85 vs last month',
+            badgeClass: 'down',
+        },
+        {
+            label: 'Pending Orders',
+            value: '7',
+            icon: <FiShoppingCart />,
+            iconClass: 'coral',
+            badge: '+7 this week',
+            badgeClass: 'up',
+        },
+    ];
 
     return (
         <>
@@ -78,14 +112,14 @@ export default function Dashboard() {
                     <h2>👋 {getGreeting()}, {user?.username || 'there'}!</h2>
                     <p>Welcome back to your Butterfly Trends management portal.</p>
                     <p className="greeting-time">
-                        You&apos;re signed in as <strong>{user?.role}</strong> · Saturday, 21 Feb 2026
+                        You&apos;re signed in as <strong>{user?.role}</strong> · {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                 </div>
             </div>
 
             {/* KPI Cards */}
             <div className="kpi-grid">
-                {kpiData.map((kpi) => (
+                {kpiCards.map((kpi) => (
                     <div className="kpi-card" key={kpi.label}>
                         <div className="kpi-header">
                             <div className={`kpi-icon ${kpi.iconClass}`}>{kpi.icon}</div>

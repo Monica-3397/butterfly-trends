@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { createProduct, getProducts, updateProduct, deleteProduct } from '../services/api';
 import { useToast } from '../components/Toast';
-import { FiPlus, FiX, FiBox, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiX, FiBox, FiEdit2, FiTrash2, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 export default function Products() {
     const [products, setProducts] = useState([]);
@@ -12,6 +12,9 @@ export default function Products() {
     const [loading, setLoading] = useState(false);
     const [processing, setProcessing] = useState(false);
     const { addToast } = useToast();
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 6;
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -32,6 +35,16 @@ export default function Products() {
     useEffect(() => {
         fetchProducts();
     }, []);
+
+    // Pagination logic
+    const totalPages = Math.ceil(products.length / itemsPerPage);
+    const paginatedProducts = products.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+    const handlePageChange = (page) => {
+        if (page >= 1 && page <= totalPages) {
+            setCurrentPage(page);
+        }
+    };
 
     const openCreateModal = () => {
         setModalMode('create');
@@ -90,6 +103,10 @@ export default function Products() {
             await deleteProduct(id);
             addToast('Product deleted successfully', 'success');
             await fetchProducts();
+            // Adjust page if we deleted the last item on the current page
+            if (paginatedProducts.length === 1 && currentPage > 1) {
+                setCurrentPage(currentPage - 1);
+            }
         } catch (error) {
             console.error("Delete Error:", error);
             addToast('Failed to delete product', 'error');
@@ -133,38 +150,63 @@ export default function Products() {
                     </div>
                 </div>
             ) : (
-                <div className="table-wrapper">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Product Name</th>
-                                <th>Date Added</th>
-                                <th style={{ width: '40px' }}></th>
-                                <th style={{ width: '40px' }}></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {products.map((p, i) => (
-                                <tr key={p.id}>
-                                    <td className="cell-id">{p.id}</td>
-                                    <td className="cell-name">{p.name}</td>
-                                    <td className="cell-date">{formatDate(p.created_date)}</td>
-                                    <td style={{ textAlign: 'center', paddingRight: 0 }}>
-                                        <button className="icon-btn-action edit" onClick={() => openEditModal(p)} title="Edit">
-                                            <FiEdit2 size={14} />
-                                        </button>
-                                    </td>
-                                    <td style={{ textAlign: 'center' }}>
-                                        <button className="icon-btn-action delete" onClick={() => handleDelete(p.id)} title="Delete">
-                                            <FiTrash2 size={14} />
-                                        </button>
-                                    </td>
+                <>
+                    <div className="table-wrapper">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product Name</th>
+                                    <th>Date Added</th>
+                                    <th style={{ width: '40px' }}></th>
+                                    <th style={{ width: '40px' }}></th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                {paginatedProducts.map((p, i) => (
+                                    <tr key={p.id}>
+                                        <td className="cell-id">{p.id}</td>
+                                        <td className="cell-name">{p.name}</td>
+                                        <td className="cell-date">{formatDate(p.created_date)}</td>
+                                        <td style={{ textAlign: 'center', paddingRight: 0 }}>
+                                            <button className="icon-btn-action edit" onClick={() => openEditModal(p)} title="Edit">
+                                                <FiEdit2 size={14} />
+                                            </button>
+                                        </td>
+                                        <td style={{ textAlign: 'center' }}>
+                                            <button className="icon-btn-action delete" onClick={() => handleDelete(p.id)} title="Delete">
+                                                <FiTrash2 size={14} />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="pagination">
+                            <button
+                                className="page-btn"
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                            >
+                                <FiChevronLeft size={18} /> Previous
+                            </button>
+                            <div className="page-info">
+                                Page <strong>{currentPage}</strong> of {totalPages}
+                            </div>
+                            <button
+                                className="page-btn"
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                            >
+                                Next <FiChevronRight size={18} />
+                            </button>
+                        </div>
+                    )}
+                </>
             )}
 
             {/* Modal */}

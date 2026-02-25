@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { createInventory, getInventory, getProducts, getColours, updateInventory, deleteInventory, getProductSizes } from '../services/api';
 import { useToast } from '../components/Toast';
-import { FiPlus, FiX, FiLayers, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiX, FiLayers, FiEdit2, FiTrash2, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 function stockBadge(qty) {
     if (qty < 10) return { label: 'Low Stock', cls: 'badge-red' };
@@ -55,6 +55,16 @@ export default function Inventory() {
         fetchInventory();
         fetchDropdownData();
     }, []);
+
+    // Pagination logic
+    const totalPages = Math.ceil(inventory.length / itemsPerPage);
+    const paginatedInventory = inventory.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+    const handlePageChange = (page) => {
+        if (page >= 1 && page <= totalPages) {
+            setCurrentPage(page);
+        }
+    };
 
     const openCreateModal = () => {
         setModalMode('create');
@@ -118,6 +128,10 @@ export default function Inventory() {
             await deleteInventory(id);
             addToast('Inventory record deleted', 'success');
             await fetchInventory();
+            // Adjust page if we deleted the last item on the current page
+            if (paginatedInventory.length === 1 && currentPage > 1) {
+                setCurrentPage(currentPage - 1);
+            }
         } catch (error) {
             console.error("Delete Error:", error);
             addToast('Failed to delete inventory record', 'error');
@@ -161,49 +175,74 @@ export default function Inventory() {
                     </div>
                 </div>
             ) : (
-                <div className="table-wrapper">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Product</th>
-                                <th>Colour</th>
-                                <th>Size</th>
-                                <th>Quantity</th>
-                                <th>Stock Status</th>
-                                <th>Last Updated</th>
-                                <th style={{ width: '40px' }}></th>
-                                <th style={{ width: '40px' }}></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {inventory.map((row) => {
-                                const badge = stockBadge(row.quantity);
-                                return (
-                                    <tr key={row.id}>
-                                        <td className="cell-id">{row.id}</td>
-                                        <td className="cell-name">{row.product}</td>
-                                        <td>{row.colour}</td>
-                                        <td>{row.size}</td>
-                                        <td style={{ fontWeight: 600 }}>{row.quantity.toLocaleString()}</td>
-                                        <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
-                                        <td className="cell-date">{formatDate(row.updated_date)}</td>
-                                        <td style={{ textAlign: 'right', paddingRight: 0 }}>
-                                            <button className="icon-btn-action edit" onClick={() => openEditModal(row)} title="Edit">
-                                                <FiEdit2 size={16} />
-                                            </button>
-                                        </td>
-                                        <td style={{ textAlign: 'right' }}>
-                                            <button className="icon-btn-action delete" onClick={() => handleDelete(row.id)} title="Delete">
-                                                <FiTrash2 size={16} />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
+                <>
+                    <div className="table-wrapper">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product</th>
+                                    <th>Colour</th>
+                                    <th>Size</th>
+                                    <th>Quantity</th>
+                                    <th>Stock Status</th>
+                                    <th>Last Updated</th>
+                                    <th style={{ width: '40px' }}></th>
+                                    <th style={{ width: '40px' }}></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {paginatedInventory.map((row) => {
+                                    const badge = stockBadge(row.quantity);
+                                    return (
+                                        <tr key={row.id}>
+                                            <td className="cell-id">{row.id}</td>
+                                            <td className="cell-name">{row.product}</td>
+                                            <td>{row.colour}</td>
+                                            <td>{row.size}</td>
+                                            <td style={{ fontWeight: 600 }}>{row.quantity.toLocaleString()}</td>
+                                            <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
+                                            <td className="cell-date">{formatDate(row.updated_date)}</td>
+                                            <td style={{ textAlign: 'right', paddingRight: 0 }}>
+                                                <button className="icon-btn-action edit" onClick={() => openEditModal(row)} title="Edit">
+                                                    <FiEdit2 size={16} />
+                                                </button>
+                                            </td>
+                                            <td style={{ textAlign: 'right' }}>
+                                                <button className="icon-btn-action delete" onClick={() => handleDelete(row.id)} title="Delete">
+                                                    <FiTrash2 size={16} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="pagination">
+                            <button
+                                className="page-btn"
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                            >
+                                <FiChevronLeft size={18} /> Previous
+                            </button>
+                            <div className="page-info">
+                                Page <strong>{currentPage}</strong> of {totalPages}
+                            </div>
+                            <button
+                                className="page-btn"
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                            >
+                                Next <FiChevronRight size={18} />
+                            </button>
+                        </div>
+                    )}
+                </>
             )}
 
             {/* Modal */}
