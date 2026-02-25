@@ -90,6 +90,10 @@ export const updateProduct = (id, name, updatedBy = 1) =>
 export const deleteProduct = (id) =>
     apiRequest(`/product/${id}`, null, 'DELETE');
 
+// Product Sizes
+export const getProductSizes = () =>
+     apiRequest('/product_sizes', null, 'GET');
+
 // Inventory
 export const getInventory = () =>
     apiRequest('/inventory', null, 'GET');
