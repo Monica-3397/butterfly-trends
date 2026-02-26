@@ -2,6 +2,7 @@ import json
 import logging
 from sqlalchemy.exc import SQLAlchemyError
 from models.user import User
+from models.user_role import UserRole
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_BAD_REQUEST, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS, HTTP_UNAUTHORIZED
 from utils.error import error_response, safe_rollback
@@ -33,10 +34,10 @@ def lambda_handler(event, context):
 
         session = get_db()
 
-        user = session.query(User).filter(
+        user = session.query(User, UserRole.Name.label('role')).filter(
             User.Username == username,
             User.Password == password
-        ).first()
+        ).join(UserRole, User.UserRoleId == UserRole.Id).first()
 
         if not user:
             logger.warning("Login failed for username: %s", username)
@@ -45,10 +46,7 @@ def lambda_handler(event, context):
                 'headers': CORS_HEADERS,
                 'body': json.dumps({'error': 'Invalid username or password'})
             }
-
-        # Determine role by username
-        role = 'admin' if username.lower() == 'admin' else 'manager'
-
+        
         logger.info("Login successful for user: %s (ID: %s)", username, user.Id)
 
         return {
@@ -59,7 +57,7 @@ def lambda_handler(event, context):
                 'user_id': user.Id,
                 'username': user.Username,
                 'name': user.Name,
-                'role': role
+                'role': user.role
             })
         }
 

@@ -10,6 +10,7 @@ class User(Base):
     Name = Column(String(50))
     Username = Column(String(20))
     Password = Column(String(15))
+    UserRoleId = Column(Integer)
     CreatedBy = Column(Integer)
     CreatedDate = Column(DateTime)
     UpdatedBy = Column(Integer)

@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
                     id: result.user_id,
                     username: result.username,
                     name: result.name,
-                    role: result.role || (result.username.toLowerCase() === 'admin' ? 'admin' : 'manager')
+                    role: result.role
                 };
 
                 setUser(userData);

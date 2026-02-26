@@ -32,9 +32,9 @@ async function apiRequest(endpoint, data, method = 'POST') {
                 result.count = result.inventory.length;
             } else if (endpoint.includes('/login')) {
                 result.user_id = 1;
-                result.username = data?.username || 'admin';
-                result.name = data?.username === 'admin' ? 'Administrator' : 'Manager User';
-                result.role = data?.username === 'admin' ? 'admin' : 'manager';
+                result.username = data?.username;
+                result.name = data?.username;
+                result.role = data?.role;
             } else if (endpoint.includes('/user/password')) {
                 result.message = 'Password updated successfully';
             }
