@@ -10,19 +10,23 @@ export default function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
-        setTimeout(() => {
-	        const result = login(username, password);
+        try {
+            const result = await login(username, password);
             if (result.success) {
                 navigate('/', { replace: true });
             } else {
                 setError(result.message);
-            }        
-        }, 500);
+            }
+        } catch (err) {
+            setError('An error occurred during login');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
