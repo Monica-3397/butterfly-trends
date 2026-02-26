@@ -3,12 +3,6 @@ import { loginUser } from '../services/api';
 
 const AuthContext = createContext(null);
 
-// Hardcoded users
-const USERS = [
-    { username: 'admin', password: '123', role: 'admin' },
-    { username: 'manager', password: '123', role: 'manager' },
-];
-
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -34,17 +28,25 @@ export function AuthProvider({ children }) {
         }
     }, [user, loading]);
 
-    const login = (username, password) => {
-        const found = USERS.find(
-            (u) => u.username === username && u.password === password
-        );
-        if (found) {
-            const userData = { username: found.username, role: found.role };
+    const login = async (username, password) => {
+        try {
+            const result = await loginUser(username, password);
+            if (result && (result.username || result.user_id)) {
+                const userData = {
+                    id: result.user_id,
+                    username: result.username,
+                    name: result.name,
+                    role: result.role || (result.username.toLowerCase() === 'admin' ? 'admin' : 'manager')
+                };
 
-            setUser(userData);
-            return { success: true };
+                setUser(userData);
+                return { success: true };
+            }
+            return { success: false, message: 'Invalid response from server' };
+        } catch (error) {
+            console.error('Login error:', error);
+            return { success: false, message: error.message || 'Invalid username or password' };
         }
-        return { success: false, message: 'Invalid username or password' };
     };
 
     const logout = () => {
