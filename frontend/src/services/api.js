@@ -35,6 +35,8 @@ async function apiRequest(endpoint, data, method = 'POST') {
                 result.username = data?.username || 'admin';
                 result.name = data?.username === 'admin' ? 'Administrator' : 'Manager User';
                 result.role = data?.username === 'admin' ? 'admin' : 'manager';
+            } else if (endpoint.includes('/user/password')) {
+                result.message = 'Password updated successfully';
             }
 
             setTimeout(() => resolve(result), 500);
@@ -64,6 +66,9 @@ async function apiRequest(endpoint, data, method = 'POST') {
 export const loginUser = (username, password) =>
     apiRequest('/login', { username, password }, 'POST');
 
+export const updatePassword = (username, password) =>
+    apiRequest('/user/password', { username, password }, 'PUT');
+
 // Colours
 export const getColours = () =>
     apiRequest('/colours', null, 'GET');
@@ -92,7 +97,7 @@ export const deleteProduct = (id) =>
 
 // Product Sizes
 export const getProductSizes = () =>
-     apiRequest('/product_sizes', null, 'GET');
+    apiRequest('/product_sizes', null, 'GET');
 
 // Inventory
 export const getInventory = () =>

@@ -37,14 +37,7 @@ function AppContent() {
         >
           <Route index element={<Dashboard />} />
           <Route path="products" element={<Products />} />
-          <Route
-            path="colours"
-            element={
-              <ProtectedRoute adminOnly>
-                <Colours />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="colours" element={<Colours />} />
           <Route path="inventory" element={<Inventory />} />
           <Route path="orders" element={<Orders />} />
         </Route>
