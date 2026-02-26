@@ -18,7 +18,7 @@ const quickActions = [
     { to: '/products', label: 'Products', desc: 'Manage catalogue', icon: <FiBox /> },
     { to: '/colours', label: 'Colours', desc: 'Colour options', icon: <FiDroplet /> },
     { to: '/inventory', label: 'Inventory', desc: 'Track stock levels', icon: <FiLayers /> },
-    { to: '/orders', label: 'Orders', desc: 'View & create orders', icon: <FiShoppingCart /> },
+    // { to: '/orders', label: 'Orders', desc: 'View & create orders', icon: <FiShoppingCart /> },
 ];
 
 const recentOrders = [
@@ -86,22 +86,22 @@ export default function Dashboard() {
             badge: '+2 this month',
             badgeClass: 'up',
         },
-        {
-            label: 'Units in Stock',
-            value: loading ? '...' : stats.stock.toLocaleString(),
-            icon: <FiLayers />,
-            iconClass: 'green',
-            badge: '−85 vs last month',
-            badgeClass: 'down',
-        },
-        {
-            label: 'Pending Orders',
-            value: '7',
-            icon: <FiShoppingCart />,
-            iconClass: 'coral',
-            badge: '+7 this week',
-            badgeClass: 'up',
-        },
+        // {
+        //     label: 'Units in Stock',
+        //     value: loading ? '...' : stats.stock.toLocaleString(),
+        //     icon: <FiLayers />,
+        //     iconClass: 'green',
+        //     badge: '−85 vs last month',
+        //     badgeClass: 'down',
+        // },
+        // {
+        //     label: 'Pending Orders',
+        //     value: '7',
+        //     icon: <FiShoppingCart />,
+        //     iconClass: 'coral',
+        //     badge: '+7 this week',
+        //     badgeClass: 'up',
+        // },
     ];
 
     return (

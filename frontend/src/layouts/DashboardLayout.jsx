@@ -12,9 +12,9 @@ import {
 const navItems = [
     { to: '/', label: 'Dashboard', icon: <FiHome />, adminOnly: false },
     { to: '/products', label: 'Products', icon: <FiBox />, adminOnly: false },
-    { to: '/colours', label: 'Colours', icon: <FiDroplet />, adminOnly: true },
+    { to: '/colours', label: 'Colours', icon: <FiDroplet />, adminOnly: false },
     { to: '/inventory', label: 'Inventory', icon: <FiLayers />, adminOnly: false },
-    { to: '/orders', label: 'Orders', icon: <FiShoppingCart />, adminOnly: false },
+    // { to: '/orders', label: 'Orders', icon: <FiShoppingCart />, adminOnly: false },
 ];
 
 export default function DashboardLayout() {
@@ -39,7 +39,7 @@ export default function DashboardLayout() {
             <aside className="sidebar">
                 <div className="sidebar-header">
                     <h2><img src="/images/butterfly-trends-logo.png" alt="" style={{ width: '32px', height: 'auto' }} /> Butterfly Trends</h2>
-                    <p>Management Portal</p>
+                    <p>Inventory Management Portal</p>
                 </div>
 
                 <nav className="sidebar-nav">
