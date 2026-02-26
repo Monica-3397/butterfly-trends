@@ -84,7 +84,7 @@ export default function DashboardLayout() {
 
     // Filter nav items based on role
     const visibleNavItems = navItems.filter(
-        (item) => !item.adminOnly || user?.role === 'admin'
+        (item) => !item.adminOnly || user?.role === 'Admin'
     );
 
     return (

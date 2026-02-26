@@ -34,10 +34,10 @@ def lambda_handler(event, context):
 
         session = get_db()
 
-        user = session.query(User, UserRole.Name.label('role')).filter(
+        user = session.query(User, UserRole.Name.label('role')).join(UserRole, User.UserRoleId == UserRole.Id).filter(
             User.Username == username,
             User.Password == password
-        ).join(UserRole, User.UserRoleId == UserRole.Id).first()
+        ).first()
 
         if not user:
             logger.warning("Login failed for username: %s", username)
