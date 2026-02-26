@@ -7,6 +7,7 @@ import {
     FiBox,
     FiDroplet,
     FiLayers,
+    FiShoppingCart,
     FiLogOut,
     FiSettings,
     FiX,
@@ -16,9 +17,10 @@ import {
 
 const navItems = [
     { to: '/', label: 'Dashboard', icon: <FiHome />, adminOnly: false },
-    { to: '/products', label: 'Products', icon: <FiBox />, adminOnly: false },
-    { to: '/colours', label: 'Colours', icon: <FiDroplet />, adminOnly: false },
+    { to: '/products', label: 'Products', icon: <FiBox />, adminOnly: true },
+    { to: '/colours', label: 'Colours', icon: <FiDroplet />, adminOnly: true },
     { to: '/inventory', label: 'Inventory', icon: <FiLayers />, adminOnly: false },
+    // { to: '/orders', label: 'Orders', icon: <FiShoppingCart />, adminOnly: false },
 ];
 
 export default function DashboardLayout() {

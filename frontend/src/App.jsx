@@ -36,10 +36,25 @@ function AppContent() {
           }
         >
           <Route index element={<Dashboard />} />
-          <Route path="products" element={<Products />} />
-          <Route path="colours" element={<Colours />} />
+          <Route path="products" element={
+               <ProtectedRoute adminOnly>
+                 <Products />
+               </ProtectedRoute>
+             } />
+          <Route
+             path="colours"
+             element={
+               <ProtectedRoute adminOnly>
+                 <Colours />
+               </ProtectedRoute>
+             }
+           />
           <Route path="inventory" element={<Inventory />} />
-          <Route path="orders" element={<Orders />} />
+          <Route path="orders" element={
+               <ProtectedRoute adminOnly>
+                 <Orders />
+               </ProtectedRoute>
+             } />
         </Route>
 
         {/* Catch-all */}
