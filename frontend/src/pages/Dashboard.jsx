@@ -139,10 +139,10 @@ export default function Dashboard() {
             </div>
 
             {/* Recent Orders */}
-            <div className="section-title">
+            {/* <div className="section-title">
                 <FiClock size={16} /> Recent Orders <span>Last 5 orders</span>
-            </div>
-            <div className="table-wrapper" style={{ marginBottom: 28 }}>
+            </div> */}
+            {/* <div className="table-wrapper" style={{ marginBottom: 28 }}>
                 <table className="data-table">
                     <thead>
                         <tr>
@@ -165,7 +165,7 @@ export default function Dashboard() {
                         ))}
                     </tbody>
                 </table>
-            </div>
+            </div> */}
 
             {/* Quick Actions */}
             <div className="section-title">

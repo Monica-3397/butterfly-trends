@@ -161,20 +161,19 @@ export default function Colours() {
                                 style={{ background: getSwatchColor(colour.name) }}
                             >
                                 <div className="colour-swatch-dot" style={{ background: getSwatchColor(colour.name) }} />
-                                <div className="card-actions">
-                                    <button className="action-btn edit" onClick={() => openEditModal(colour)} title="Edit">
-                                        <FiEdit2 size={14} />
-                                    </button>
-                                    <button className="action-btn delete" onClick={() => handleDelete(colour.id)} title="Delete">
-                                        <FiTrash2 size={14} />
-                                    </button>
-                                </div>
                             </div>
                             <div className="colour-info">
                                 <h3>{colour.name}</h3>
                                 <span className="colour-date">{formatDate(colour.created_date)}</span>
                             </div>
-                            <div className="colour-id">#{colour.id}</div>
+                            <div className="colour-actions" style={{ display: 'flex', gap: '8px' }}>
+                                <button className="icon-btn-action edit" onClick={() => openEditModal(colour)} title="Edit">
+                                    <FiEdit2 size={14} />
+                                </button>
+                                <button className="icon-btn-action delete" onClick={() => handleDelete(colour.id)} title="Delete">
+                                    <FiTrash2 size={14} />
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
