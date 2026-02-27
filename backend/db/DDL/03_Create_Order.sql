@@ -1,12 +1,19 @@
 CREATE TABLE Product_Order (
     ID INT NOT NULL AUTO_INCREMENT,
-    ProductID INT NOT NULL,
+    ProductId INT NOT NULL,
+    ColourId INT NOT NULL,
+    ProductSizeId INT NOT NULL,   
+    CustomerId INT NOT NULL, 
     Quantity INT NOT NULL,
     CustomMessage VARCHAR(150),
+    IsDeleted INT NOT NULL,
     CreatedBy INT NOT NULL,
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,
     UpdatedDate DATETIME NOT NULL,
     PRIMARY KEY (ID),
-    CONSTRAINT FK_Order_Product FOREIGN KEY (ProductID) REFERENCES Product(ID)
+    CONSTRAINT FK_Order_Product FOREIGN KEY (ProductId) REFERENCES Product(ID),
+    CONSTRAINT FK_Order_Colour FOREIGN KEY (ColourId) REFERENCES Colour(ID),
+    CONSTRAINT FK_Order_ProductSize FOREIGN KEY (ProductSizeId) REFERENCES Product_Size(ID),
+    CONSTRAINT FK_Order_Customer FOREIGN KEY (CustomerId) REFERENCES Customer(ID)
 );

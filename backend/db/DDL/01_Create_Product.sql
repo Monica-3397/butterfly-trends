@@ -1,6 +1,7 @@
 CREATE TABLE Product (
     ID INT NOT NULL AUTO_INCREMENT,
     Name VARCHAR(100) NOT NULL,
+    IsDeleted INT NOT NULL,
     CreatedBy INT NOT NULL,
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,

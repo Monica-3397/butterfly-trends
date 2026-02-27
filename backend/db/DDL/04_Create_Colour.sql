@@ -1,6 +1,7 @@
 CREATE TABLE Colour (
     ID INT NOT NULL AUTO_INCREMENT,
     Name VARCHAR(10) NOT NULL,
+    IsDeleted INT NOT NULL,
     CreatedBy INT NOT NULL,
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,
