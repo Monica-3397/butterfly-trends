@@ -485,6 +485,120 @@ Resources:
             Method: post
             RestApiId: !Ref MyApiGateway
 
+  # 18. Get Customers Function
+  GetCustomersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetCustomersFunction
+      CodeUri: src/
+      Handler: endpoints.get_customers.lambda_handler
+      Layers: [!Ref DatabaseLibraryLayer]
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+      Events:
+        GetCustomersEvent:
+          Type: Api
+          Properties:
+            Path: /customers
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
+  # 19. Post Customer Function
+  PostCustomerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: PostCustomerFunction
+      CodeUri: src/
+      Handler: endpoints.post_customer.lambda_handler
+      Layers: [!Ref DatabaseLibraryLayer]
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+      Events:
+        PostCustomerEvent:
+          Type: Api
+          Properties:
+            Path: /customer
+            Method: post
+            RestApiId: !Ref MyApiGateway
+
+  # 20. Put Customer Function
+  PutCustomerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: PutCustomerFunction
+      CodeUri: src/
+      Handler: endpoints.put_customer.lambda_handler
+      Layers: [!Ref DatabaseLibraryLayer]
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+      Events:
+        PutCustomerEvent:
+          Type: Api
+          Properties:
+            Path: /customer/{id}
+            Method: put
+            RestApiId: !Ref MyApiGateway
+
+  # 21. Delete Customer Function
+  DeleteCustomerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DeleteCustomerFunction
+      CodeUri: src/
+      Handler: endpoints.delete_customer.lambda_handler
+      Layers: [!Ref DatabaseLibraryLayer]
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+      Events:
+        DeleteCustomerEvent:
+          Type: Api
+          Properties:
+            Path: /customer/{id}
+            Method: delete
+            RestApiId: !Ref MyApiGateway
+
+  # 22. Get Customer Stats Function
+  GetCustomerStatsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetCustomerStatsFunction
+      CodeUri: src/
+      Handler: endpoints.get_customer_stats.lambda_handler
+      Layers: [!Ref DatabaseLibraryLayer]
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+      Events:
+        GetStatsEvent:
+          Type: Api
+          Properties:
+            Path: /customers/stats
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
+  # 23. Get Customer Orders Function
+  GetCustomerOrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetCustomerOrdersFunction
+      CodeUri: src/
+      Handler: endpoints.get_customer_orders.lambda_handler
+      Layers: [!Ref DatabaseLibraryLayer]
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+      Events:
+        GetOrdersEvent:
+          Type: Api
+          Properties:
+            Path: /customer/{id}/orders
+            Method: get
+            RestApiId: !Ref MyApiGateway
+
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL"
