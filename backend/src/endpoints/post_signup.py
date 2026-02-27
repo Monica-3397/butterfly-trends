@@ -64,7 +64,6 @@ def lambda_handler(event, context):
 
         new_user = User(
             Name=name,
-            Email="",  # Removed email from UI
             Username=username,
             Password=hashed_pwd,
             UserRoleId=role_id,
