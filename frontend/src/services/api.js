@@ -31,10 +31,13 @@ async function apiRequest(endpoint, data, method = 'POST') {
                 ];
                 result.count = result.inventory.length;
             } else if (endpoint.includes('/login')) {
-                result.user_id = 1;
-                result.username = data?.username;
-                result.name = data?.username;
-                result.role = data?.role;
+                result.token = 'simulated-jwt-token-' + Date.now();
+                result.user = {
+                    id: 1,
+                    username: data?.username || 'admin',
+                    name: data?.username === 'admin' ? 'Administrator' : 'Manager User',
+                    role: data?.role || (data?.username === 'admin' ? 'Admin' : 'Manager')
+                };
             } else if (endpoint.includes('/user/password')) {
                 result.message = 'Password updated successfully';
             }
@@ -43,9 +46,13 @@ async function apiRequest(endpoint, data, method = 'POST') {
         });
     }
 
+    const token = sessionStorage.getItem('bt_token');
     const options = {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token && { 'Authorization': `Bearer ${token}` })
+        },
     };
 
     if (method !== 'GET' && data) {

@@ -6,6 +6,7 @@ from models.user_role import UserRole
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_BAD_REQUEST, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS, HTTP_UNAUTHORIZED
 from utils.error import error_response, safe_rollback
+from utils.security import verify_password, generate_token
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -46,9 +47,9 @@ def lambda_handler(event, context):
         # Query returns a tuple (User object, role string)
         result = session.query(User, UserRole.Name.label('role'))\
             .join(UserRole, User.UserRoleId == UserRole.Id)\
-            .filter(User.Username == username, User.Password == password).first()
+            .filter(User.Username == username).first()
 
-        if not result:
+        if not result or not verify_password(password, result[0].Password):
             logger.warning("Login failed for username: %s", username)
             return {
                 'statusCode': HTTP_UNAUTHORIZED,
@@ -58,6 +59,9 @@ def lambda_handler(event, context):
 
         user_obj, role_name = result
         
+        # Generate JWT Token
+        token = generate_token(user_obj.Id, user_obj.Username, role_name)
+        
         logger.info("Login successful for user: %s (ID: %s, Role: %s)", username, user_obj.Id, role_name)
 
         return {
@@ -65,10 +69,13 @@ def lambda_handler(event, context):
             'headers': CORS_HEADERS,
             'body': json.dumps({
                 'message': 'Login successful',
-                'user_id': user_obj.Id,
-                'username': user_obj.Username,
-                'name': user_obj.Name,
-                'role': role_name
+                'token': token,
+                'user': {
+                    'id': user_obj.Id,
+                    'username': user_obj.Username,
+                    'name': user_obj.Name,
+                    'role': role_name
+                }
             })
         }
 

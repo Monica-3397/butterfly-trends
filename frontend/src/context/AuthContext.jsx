@@ -8,31 +8,19 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const saved = sessionStorage.getItem('bt_user');
-        if (saved) {
-            setUser(JSON.parse(saved));
+        const savedUser = sessionStorage.getItem('bt_user');
+        const savedToken = sessionStorage.getItem('bt_token');
+        if (savedUser && savedToken) {
+            setUser(JSON.parse(savedUser));
         }
-        // Simulate a small delay for the initialization to show the loader
-        const timer = setTimeout(() => {
-            setLoading(false);
-        }, 800);
-        return () => clearTimeout(timer);
+        setLoading(false);
     }, []);
-
-    useEffect(() => {
-        if (loading) return;
-        if (user) {
-            sessionStorage.setItem('bt_user', JSON.stringify(user));
-        } else {
-            sessionStorage.removeItem('bt_user');
-        }
-    }, [user, loading]);
 
     const login = async (username, password) => {
         try {
             const result = await loginUser(username, password);
-            if (result && (result.username || result.user_id)) {
-                const userData = {
+            if (result && result.token) {
+                const userData = result.user || {
                     id: result.user_id,
                     username: result.username,
                     name: result.name,
@@ -40,17 +28,21 @@ export function AuthProvider({ children }) {
                 };
 
                 setUser(userData);
+                sessionStorage.setItem('bt_user', JSON.stringify(userData));
+                sessionStorage.setItem('bt_token', result.token);
                 return { success: true };
             }
-            return { success: false, message: 'Invalid response from server' };
+            return { success: false, message: result.error || 'Invalid username or password' };
         } catch (error) {
             console.error('Login error:', error);
-            return { success: false, message: error.message || 'Invalid username or password' };
+            return { success: false, message: error.message || 'Login failed' };
         }
     };
 
     const logout = () => {
         setUser(null);
+        sessionStorage.removeItem('bt_user');
+        sessionStorage.removeItem('bt_token');
     };
 
     return (

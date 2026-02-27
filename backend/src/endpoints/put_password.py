@@ -7,6 +7,7 @@ from models.user import User
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_BAD_REQUEST, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS, HTTP_NOT_FOUND
 from utils.error import error_response, safe_rollback
+from utils.security import hash_password
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -66,7 +67,7 @@ def lambda_handler(event, context):
             return error_response('User not found', HTTP_NOT_FOUND)
 
         # Update password
-        user.Password = new_password
+        user.Password = hash_password(new_password)
         user.UpdatedDate = datetime.utcnow()
         
         session.commit()
