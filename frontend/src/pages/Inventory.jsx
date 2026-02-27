@@ -22,6 +22,8 @@ export default function Inventory() {
     const [colourId, setColourId] = useState('');
     const [productSizeId, setProductSizeId] = useState('');
     const [quantity, setQuantity] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
     const [processing, setProcessing] = useState(false);
     const { addToast } = useToast();
 

@@ -6,12 +6,13 @@ from models.inventory import Inventory
 from db_connection.database import get_db, close_db
 from utils.constants import CORS_HEADERS, HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
 from utils.error import error_response, safe_rollback
+from utils.security import require_auth
 
 # Configure logger
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-
+@require_auth
 def lambda_handler(event, context):
     """ Lambda handler for inserting inventory records via API. """
     logger.info("Received event: %s", json.dumps(event))

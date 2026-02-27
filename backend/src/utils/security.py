@@ -2,6 +2,9 @@ import bcrypt
 import jwt
 import os
 from datetime import datetime, timedelta
+from functools import wraps
+import json
+from utils.constants import HTTP_UNAUTHORIZED, HTTP_BAD_REQUEST, CORS_HEADERS
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "bt-secret-key-12345") # In production, set this in Lambda env
 JWT_ALGORITHM = "HS256"
@@ -39,3 +42,44 @@ def decode_token(token: str):
         return None  # Token expired
     except jwt.InvalidTokenError:
         return None  # Invalid token
+
+def require_auth(f):
+    """Decorator to require authentication via JWT."""
+    @wraps(f)
+    def decorated(event, context):
+        auth_header = event.get('headers', {}).get('Authorization') or event.get('headers', {}).get('authorization')
+        if not auth_header or not auth_header.startswith('Bearer '):
+            return {
+                'statusCode': HTTP_UNAUTHORIZED,
+                'headers': CORS_HEADERS,
+                'body': json.dumps({'error': 'Missing or invalid Authorization header'})
+            }
+        
+        token = auth_header.split(' ')[1]
+        decoded = decode_token(token)
+        if not decoded:
+            return {
+                'statusCode': HTTP_UNAUTHORIZED,
+                'headers': CORS_HEADERS,
+                'body': json.dumps({'error': 'Token is invalid or expired'})
+            }
+        
+        # Add user info to event for use in the handler
+        event['user'] = decoded
+        return f(event, context)
+    return decorated
+
+def require_admin(f):
+    """Decorator to require Admin role."""
+    @require_auth
+    @wraps(f)
+    def decorated(event, context):
+        user = event.get('user', {})
+        if user.get('role') != 'Admin':
+            return {
+                'statusCode': 403, # Forbidden
+                'headers': CORS_HEADERS,
+                'body': json.dumps({'error': 'Admin access required'})
+            }
+        return f(event, context)
+    return decorated

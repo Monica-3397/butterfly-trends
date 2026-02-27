@@ -6,10 +6,12 @@ from models.inventory import Inventory
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST, HTTP_NOT_FOUND, CORS_HEADERS
 from utils.error import error_response, safe_rollback
+from utils.security import require_auth
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
+@require_auth
 def lambda_handler(event, context):
     logger.info("Received event for Inventory deletion: %s", json.dumps(event))
     

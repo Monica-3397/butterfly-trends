@@ -6,10 +6,12 @@ from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
 from utils.error import error_response, safe_rollback
 from utils.json_serializer import json_serial
+from utils.security import require_auth
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
+@require_auth
 def lambda_handler(event, context):
     """Lambda handler for fetching all product sizes."""
     logger.info("Received event for GET /get_product_size: %s", json.dumps(event))
