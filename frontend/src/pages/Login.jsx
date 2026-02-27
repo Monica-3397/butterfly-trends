@@ -237,11 +237,23 @@ export default function Login() {
                     {isLogin && (
                         <button
                             type="button"
-                            className="btn-link"
+                            className="btn-forgot-password"
                             onClick={() => setShowResetModal(true)}
+                            style={{
+                                background: 'none',
+                                border: 'none',
+                                color: 'var(--purple-600)',
+                                fontSize: '13px',
+                                fontWeight: '500',
+                                marginTop: '16px',
+                                cursor: 'pointer',
+                                display: 'block',
+                                width: '100%',
+                                textAlign: 'center'
+                            }}
                         >
-                            Forgot Password?
-                        </button>
+                         Forgot Password?
+                     </button>
                     )}
                 </form>
 
