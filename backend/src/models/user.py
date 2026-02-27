@@ -9,7 +9,7 @@ class User(Base):
     Id = Column(Integer, primary_key=True)
     Name = Column(String(50))
     Username = Column(String(20))
-    Password = Column(String(15))
+    Password = Column(String(255))
     UserRoleId = Column(Integer)
     CreatedBy = Column(Integer)
     CreatedDate = Column(DateTime)
