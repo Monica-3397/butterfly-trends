@@ -21,47 +21,57 @@ def lambda_handler(event, context):
     session = None
 
     try:
-        request_body = json.loads(event.get('body', '{}'))
+        # Handle cases where body might be a string or already a dict
+        body = event.get('body')
+        if not body:
+            return error_response('Request body is required', HTTP_BAD_REQUEST)
+            
+        if isinstance(body, str):
+            try:
+                request_body = json.loads(body)
+            except json.JSONDecodeError:
+                return error_response('Invalid JSON in request body', HTTP_BAD_REQUEST)
+        else:
+            request_body = body
+
         username = request_body.get('username', '').strip()
         password = request_body.get('password', '').strip()
 
         if not username or not password:
-            return {
-                'statusCode': HTTP_BAD_REQUEST,
-                'headers': CORS_HEADERS,
-                'body': json.dumps({'error': 'Username and password are required'})
-            }
+            return error_response('Username and password are required', HTTP_BAD_REQUEST)
 
+        logger.info("Attempting login for username: %s", username)
         session = get_db()
 
-        user = session.query(User, UserRole.Name.label('role'))\
+        # Query returns a tuple (User object, role string)
+        result = session.query(User, UserRole.Name.label('role'))\
             .join(UserRole, User.UserRoleId == UserRole.Id)\
             .filter(User.Username == username, User.Password == password).first()
 
-        if not user:
+        if not result:
             logger.warning("Login failed for username: %s", username)
             return {
                 'statusCode': HTTP_UNAUTHORIZED,
                 'headers': CORS_HEADERS,
                 'body': json.dumps({'error': 'Invalid username or password'})
             }
+
+        user_obj, role_name = result
         
-        logger.info("Login successful for user: %s (ID: %s)", username, user.Id)
+        logger.info("Login successful for user: %s (ID: %s, Role: %s)", username, user_obj.Id, role_name)
 
         return {
             'statusCode': HTTP_OK,
             'headers': CORS_HEADERS,
             'body': json.dumps({
                 'message': 'Login successful',
-                'user_id': user.Id,
-                'username': user.Username,
-                'name': user.Name,
-                'role': user.role
+                'user_id': user_obj.Id,
+                'username': user_obj.Username,
+                'name': user_obj.Name,
+                'role': role_name
             })
         }
 
-    except json.JSONDecodeError:
-        return error_response('Invalid JSON in request body', HTTP_BAD_REQUEST)
     except SQLAlchemyError as e:
         logger.error("Database error during login: %s", str(e), exc_info=True)
         safe_rollback(session, logger)
@@ -69,7 +79,7 @@ def lambda_handler(event, context):
     except Exception as e:
         logger.error("Unexpected error during login: %s", str(e), exc_info=True)
         safe_rollback(session, logger)
-        return error_response('An unexpected error occurred', HTTP_INTERNAL_SERVER_ERROR)
+        return error_response(f'Unexpected error: {str(e)}', HTTP_INTERNAL_SERVER_ERROR)
     finally:
         if session:
             close_db(session)
