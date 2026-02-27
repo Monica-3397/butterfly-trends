@@ -11,7 +11,6 @@ export default function Login() {
 
     // Sign up specific fields
     const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [role, setRole] = useState('Manager');
 
@@ -27,14 +26,7 @@ export default function Login() {
     const [resetLoading, setResetLoading] = useState(false);
     const [resetMessage, setResetMessage] = useState({ text: '', type: '' });
 
-    const validatePassword = (pwd) => {
-        if (pwd.length < 8) return "Min 8 characters";
-        if (!/[a-z]/.test(pwd)) return "Must have lowercase";
-        if (!/[A-Z]/.test(pwd)) return "Must have uppercase";
-        if (!/\d/.test(pwd)) return "Must have a digit";
-        if (!/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) return "Must have special char";
-        return null;
-    };
+    const validatePassword = (pwd) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/.test(pwd) ? null : "Password must be 8+ chars with uppercase, lowercase, digit, and special char";
 
     const handleAuth = async (e) => {
         e.preventDefault();
@@ -64,7 +56,6 @@ export default function Login() {
             } else {
                 await signupUser({
                     name,
-                    email,
                     username,
                     password,
                     role
@@ -140,19 +131,7 @@ export default function Login() {
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         required
-                                    />
-                                </div>
-                            </div>
-                            <div className="form-group">
-                                <label>Email Address</label>
-                                <div className="input-with-icon">
-                                    <FiMail />
-                                    <input
-                                        type="email"
-                                        placeholder="email@example.com"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        required
+                                        maxLength={50}
                                     />
                                 </div>
                             </div>
@@ -169,6 +148,7 @@ export default function Login() {
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
                                 required
+                                maxLength={20}
                             />
                         </div>
                     </div>
@@ -183,6 +163,7 @@ export default function Login() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
+                                maxLength={40}
                             />
                         </div>
                     </div>
@@ -199,6 +180,7 @@ export default function Login() {
                                         value={confirmPassword}
                                         onChange={(e) => setConfirmPassword(e.target.value)}
                                         required
+                                        maxLength={40}
                                     />
                                 </div>
                             </div>

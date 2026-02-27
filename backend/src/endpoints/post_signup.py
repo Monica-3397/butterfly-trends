@@ -35,13 +35,20 @@ def lambda_handler(event, context):
             request_body = body
 
         name = request_body.get('name', '').strip()
-        email = request_body.get('email', '').strip()
         username = request_body.get('username', '').strip()
         password = request_body.get('password', '').strip()
         role = request_body.get('role', 'Manager').strip() # Default to Manager
 
-        if not all([name, email, username, password]):
-            return error_response('Name, email, username, and password are required', HTTP_BAD_REQUEST)
+        if not all([name, username, password]):
+            return error_response('Name, username, and password are required', HTTP_BAD_REQUEST)
+
+        # Length restrictions
+        if len(name) > 50:
+            return error_response('Name must be 50 characters or fewer', HTTP_BAD_REQUEST)
+        if len(username) > 20:
+            return error_response('Username must be 20 characters or fewer', HTTP_BAD_REQUEST)
+        if len(password) > 128:
+            return error_response('Password is too long', HTTP_BAD_REQUEST)
 
         session = get_db()
 
@@ -57,11 +64,11 @@ def lambda_handler(event, context):
 
         new_user = User(
             Name=name,
-            Email=email,
+            Email="",  # Removed email from UI
             Username=username,
             Password=hashed_pwd,
             UserRoleId=role_id,
-            CreatedBy=1, # System/Admin
+            CreatedBy=1,
             CreatedDate=datetime.now(),
             UpdatedBy=1,
             UpdatedDate=datetime.now()
