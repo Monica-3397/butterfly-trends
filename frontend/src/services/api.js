@@ -73,6 +73,9 @@ async function apiRequest(endpoint, data, method = 'POST') {
 export const loginUser = (username, password) =>
     apiRequest('/login', { username, password }, 'POST');
 
+export const signupUser = (data) =>
+    apiRequest('/signup', data, 'POST');
+
 export const updatePassword = (username, password) =>
     apiRequest('/user/password', { username, password }, 'PUT');
 

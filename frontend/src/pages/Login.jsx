@@ -1,12 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { updatePassword } from '../services/api';
-import { FiX, FiLock, FiAlertCircle } from 'react-icons/fi';
+import { updatePassword, signupUser } from '../services/api';
+import { FiX, FiLock, FiAlertCircle, FiUser, FiMail, FiShield } from 'react-icons/fi';
 
 export default function Login() {
+    const [isLogin, setIsLogin] = useState(true);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+
+    // Sign up specific fields
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [role, setRole] = useState('Manager');
+
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { login } = useAuth();
@@ -28,20 +36,50 @@ export default function Login() {
         return null;
     };
 
-    const handleSubmit = async (e) => {
+    const handleAuth = async (e) => {
         e.preventDefault();
         setError('');
-        setLoading(true);
 
+        if (!isLogin) {
+            if (password !== confirmPassword) {
+                setError("Passwords don't match");
+                return;
+            }
+            const pwdErr = validatePassword(password);
+            if (pwdErr) {
+                setError(pwdErr);
+                return;
+            }
+        }
+
+        setLoading(true);
         try {
-            const result = await login(username, password);
-            if (result.success) {
-                navigate('/', { replace: true });
+            if (isLogin) {
+                const result = await login(username, password);
+                if (result.success) {
+                    navigate('/', { replace: true });
+                } else {
+                    setError(result.message);
+                }
             } else {
-                setError(result.message);
+                await signupUser({
+                    name,
+                    email,
+                    username,
+                    password,
+                    role
+                });
+                // After signup, try to login automatically
+                const result = await login(username, password);
+                if (result.success) {
+                    navigate('/', { replace: true });
+                } else {
+                    setIsLogin(true);
+                    setError('Account created! Please sign in.');
+                }
             }
         } catch (err) {
-            setError('An error occurred during login');
+            setError(err.message || 'An error occurred');
         } finally {
             setLoading(false);
         }
@@ -76,67 +114,155 @@ export default function Login() {
 
     return (
         <div className="login-wrapper">
-            <div className="login-card">
+            <div className={`login-card ${!isLogin ? 'signup-mode' : ''}`}>
                 <div className="login-logo">
                     <img src="/images/butterfly-trends-logo.png" alt="Butterfly Trends" />
-                    <p>Sign in to your account</p>
+                    <h2>{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
+                    <p>{isLogin ? 'Sign in to continue to the portal' : 'Join our inventory management system'}</p>
                 </div>
 
-                {error && <div className="error-message">{error}</div>}
+                {error && (
+                    <div className="error-message">
+                        <FiAlertCircle /> {error}
+                    </div>
+                )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleAuth}>
+                    {!isLogin && (
+                        <>
+                            <div className="form-group">
+                                <label>Full Name</label>
+                                <div className="input-with-icon">
+                                    <FiUser />
+                                    <input
+                                        type="text"
+                                        placeholder="Enter your name"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group">
+                                <label>Email Address</label>
+                                <div className="input-with-icon">
+                                    <FiMail />
+                                    <input
+                                        type="email"
+                                        placeholder="email@example.com"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    )}
+
                     <div className="form-group">
-                        <label htmlFor="username">Username</label>
-                        <input
-                            id="username"
-                            type="text"
-                            placeholder="Enter your username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                            autoFocus
-                        />
+                        <label>Username</label>
+                        <div className="input-with-icon">
+                            <FiUser />
+                            <input
+                                type="text"
+                                placeholder="Enter your username"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                            />
+                        </div>
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="password">Password</label>
-                        <input
-                            id="password"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
+                        <label>Password</label>
+                        <div className="input-with-icon">
+                            <FiLock />
+                            <input
+                                type="password"
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
                     </div>
+
+                    {!isLogin && (
+                        <>
+                            <div className="form-group">
+                                <label>Confirm Password</label>
+                                <div className="input-with-icon">
+                                    <FiLock />
+                                    <input
+                                        type="password"
+                                        placeholder="Repeat password"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group">
+                                <label>Role</label>
+                                <div className="role-selector">
+                                    <label className={`role-chip ${role === 'Manager' ? 'active' : ''}`}>
+                                        <input
+                                            type="radio"
+                                            name="role"
+                                            value="Manager"
+                                            checked={role === 'Manager'}
+                                            onChange={(e) => setRole(e.target.value)}
+                                        />
+                                        Manager
+                                    </label>
+                                    <label className={`role-chip ${role === 'Admin' ? 'active' : ''}`}>
+                                        <input
+                                            type="radio"
+                                            name="role"
+                                            value="Admin"
+                                            checked={role === 'Admin'}
+                                            onChange={(e) => setRole(e.target.value)}
+                                        />
+                                        Admin
+                                    </label>
+                                </div>
+                            </div>
+                        </>
+                    )}
 
                     <button type="submit" className="btn btn-primary" disabled={loading}>
-                        {loading ? <span className="spinner"></span> : 'Sign In'}
+                        {loading ? <span className="spinner"></span> : (isLogin ? 'Sign In' : 'Sign Up')}
                     </button>
 
-                    <button
-                        type="button"
-                        className="btn-forgot-password"
-                        onClick={() => setShowResetModal(true)}
-                        style={{
-                            background: 'none',
-                            border: 'none',
-                            color: 'var(--purple-600)',
-                            fontSize: '13px',
-                            fontWeight: '500',
-                            marginTop: '16px',
-                            cursor: 'pointer',
-                            display: 'block',
-                            width: '100%',
-                            textAlign: 'center'
-                        }}
-                    >
-                        Forgot Password?
-                    </button>
+                    {isLogin && (
+                        <button
+                            type="button"
+                            className="btn-link"
+                            onClick={() => setShowResetModal(true)}
+                        >
+                            Forgot Password?
+                        </button>
+                    )}
                 </form>
+
+                <div className="auth-footer">
+                    <p>
+                        {isLogin ? "Don't have an account?" : "Already have an account?"}
+                        <button
+                            type="button"
+                            className="btn-toggle-auth"
+                            onClick={() => {
+                                setIsLogin(!isLogin);
+                                setError('');
+                            }}
+                        >
+                            {isLogin ? 'Sign Up' : 'Sign In'}
+                        </button>
+                    </p>
+                </div>
             </div>
 
-            {/* Reset Password Modal */}
+            {/* Reset Modal */}
             {showResetModal && (
                 <div className="modal-overlay" onClick={() => setShowResetModal(false)}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -148,26 +274,14 @@ export default function Login() {
                         </div>
                         <form onSubmit={handleResetPassword}>
                             {resetMessage.text && (
-                                <div className={`message-banner ${resetMessage.type}`} style={{
-                                    padding: '10px',
-                                    borderRadius: 'var(--radius-sm)',
-                                    marginBottom: '15px',
-                                    fontSize: '13px',
-                                    background: resetMessage.type === 'error' ? '#FFF1F2' : '#F0FDF4',
-                                    color: resetMessage.type === 'error' ? '#E11D48' : '#16A34A',
-                                    border: `1px solid ${resetMessage.type === 'error' ? '#FECDD3' : '#BBF7D0'}`,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '8px'
-                                }}>
-                                    {resetMessage.type === 'error' ? <FiAlertCircle /> : <FiLock />}
+                                <div className={`message-banner ${resetMessage.type}`}>
+                                    {resetMessage.type === 'error' ? <FiAlertCircle /> : <FiShield />}
                                     {resetMessage.text}
                                 </div>
                             )}
                             <div className="form-group">
-                                <label htmlFor="reset-username">Username</label>
+                                <label>Username</label>
                                 <input
-                                    id="reset-username"
                                     type="text"
                                     placeholder="Enter your username"
                                     value={resetUsername}
@@ -176,18 +290,14 @@ export default function Login() {
                                 />
                             </div>
                             <div className="form-group">
-                                <label htmlFor="new-password">New Password</label>
+                                <label>New Password</label>
                                 <input
-                                    id="new-password"
                                     type="password"
                                     placeholder="8+ chars (A, a, 1, !)"
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     required
                                 />
-                                <small style={{ fontSize: '11px', color: 'var(--text-light)', marginTop: '4px', display: 'block' }}>
-                                    Must include uppercase, lowercase, digit, and special char.
-                                </small>
                             </div>
                             <button type="submit" className="btn btn-create" disabled={resetLoading}>
                                 {resetLoading ? <span className="spinner" /> : 'Reset Password'}
