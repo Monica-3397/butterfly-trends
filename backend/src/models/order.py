@@ -8,8 +8,12 @@ class Order(Base):
     
     Id = Column(Integer, primary_key=True)
     ProductId = Column(Integer)
+    ColourId = Column(Integer)
+    ProductSizeId = Column(Integer)
+    CustomerId = Column(Integer)
     Quantity = Column(Integer)
     CustomMessage = Column(String(150))
+    IsDeleted = Column(Integer, default=0)
     CreatedBy = Column(Integer)
     CreatedDate = Column(DateTime)
     UpdatedBy = Column(Integer)

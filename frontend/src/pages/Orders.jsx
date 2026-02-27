@@ -1,185 +1,356 @@
-import { useState } from 'react';
-import { createOrder } from '../services/api';
+import { useState, useEffect } from 'react';
+import {
+    getCustomerStats,
+    getCustomerOrders,
+    getProducts,
+    getColours,
+    getProductSizes,
+    createOrder,
+    deleteOrder
+} from '../services/api';
 import { useToast } from '../components/Toast';
-import { FiPlus, FiX, FiShoppingCart } from 'react-icons/fi';
-
-const PRODUCTS = [
-    { id: 1, name: 'Classic Tee' },
-    { id: 2, name: 'Hoodie Deluxe' },
-    { id: 3, name: 'Slim Joggers' },
-    { id: 4, name: 'Varsity Jacket' },
-    { id: 5, name: 'Polo Shirt' },
-    { id: 6, name: 'Cargo Shorts' },
-    { id: 7, name: 'Trench Coat' },
-    { id: 8, name: 'Silk Blouse' },
-];
-
-const INITIAL_ORDERS = [
-    { id: 91, product: 'Classic Tee', qty: 24, message: 'Rush delivery needed', status: 'Shipped', statusCls: 'badge-green', date: '21 Feb 2026' },
-    { id: 90, product: 'Hoodie Deluxe', qty: 6, message: '', status: 'Processing', statusCls: 'badge-purple', date: '20 Feb 2026' },
-    { id: 89, product: 'Slim Joggers', qty: 12, message: 'Gift wrap please', status: 'Pending', statusCls: 'badge-yellow', date: '20 Feb 2026' },
-    { id: 88, product: 'Varsity Jacket', qty: 4, message: '', status: 'Pending', statusCls: 'badge-yellow', date: '19 Feb 2026' },
-    { id: 87, product: 'Polo Shirt', qty: 30, message: 'Corporate order', status: 'Shipped', statusCls: 'badge-green', date: '18 Feb 2026' },
-    { id: 86, product: 'Cargo Shorts', qty: 15, message: '', status: 'Processing', statusCls: 'badge-purple', date: '17 Feb 2026' },
-    { id: 85, product: 'Trench Coat', qty: 8, message: 'Priority shipping', status: 'Shipped', statusCls: 'badge-green', date: '15 Feb 2026' },
-    { id: 84, product: 'Silk Blouse', qty: 3, message: '', status: 'Cancelled', statusCls: 'badge-red', date: '14 Feb 2026' },
-];
+import {
+    FiSearch,
+    FiPlus,
+    FiShoppingCart,
+    FiUser,
+    FiChevronRight,
+    FiCalendar,
+    FiBox,
+    FiTrash2,
+    FiX,
+    FiMapPin
+} from 'react-icons/fi';
 
 export default function Orders() {
-    const [orders, setOrders] = useState(INITIAL_ORDERS);
-    const [showModal, setShowModal] = useState(false);
-    const [productId, setProductId] = useState('');
-    const [quantity, setQuantity] = useState('');
-    const [customMessage, setCustomMessage] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [customers, setCustomers] = useState([]);
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [customerOrders, setCustomerOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [ordersLoading, setOrdersLoading] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+    const [showAddModal, setShowAddModal] = useState(false);
     const { addToast } = useToast();
 
-    const handleCreate = async (e) => {
-        e.preventDefault();
-        const qty = parseInt(quantity, 10);
-        if (!productId || isNaN(qty) || qty <= 0) {
-            addToast('Product and a valid quantity are required', 'error');
-            return;
-        }
-        if (customMessage.length > 150) {
-            addToast('Custom message must be 150 characters or fewer', 'error');
-            return;
-        }
-        setLoading(true);
+    // Field data for modal
+    const [products, setProducts] = useState([]);
+    const [colours, setColours] = useState([]);
+    const [sizes, setSizes] = useState([]);
+
+    // New Order state
+    const [newOrder, setNewOrder] = useState({
+        product_id: '',
+        colour_id: '',
+        product_size_id: '',
+        quantity: 1,
+        custom_message: ''
+    });
+
+    useEffect(() => {
+        fetchInitialData();
+    }, []);
+
+    const fetchInitialData = async () => {
         try {
-            await createOrder(parseInt(productId, 10), qty, customMessage.trim());
-        } catch {
-            // demo mode
-        } finally {
-            const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            const pName = PRODUCTS.find((p) => p.id === parseInt(productId, 10))?.name || `Product #${productId}`;
-            const newId = Math.max(...orders.map((o) => o.id)) + 1;
-            setOrders((prev) => [
-                {
-                    id: newId,
-                    product: pName,
-                    qty,
-                    message: customMessage.trim(),
-                    status: 'Pending',
-                    statusCls: 'badge-yellow',
-                    date: today,
-                },
-                ...prev,
+            setLoading(true);
+            const statsData = await getCustomerStats();
+            setCustomers(statsData.stats || []);
+
+            const [pData, cData, sData] = await Promise.all([
+                getProducts(),
+                getColours(),
+                getProductSizes()
             ]);
-            addToast('Order placed successfully!', 'success');
-            setProductId(''); setQuantity(''); setCustomMessage('');
-            setShowModal(false);
+            setProducts(pData.products || []);
+            setColours(cData.colours || []);
+            setSizes(sData.sizes || []);
+        } catch (err) {
+            addToast(err.message || 'Failed to initialize data', 'error');
+        } finally {
             setLoading(false);
         }
     };
 
-    return (
-        <div>
-            {/* Header */}
-            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                    <h1>Orders</h1>
-                    <p>View and manage all customer orders.</p>
-                </div>
-                <button className="btn btn-add" onClick={() => setShowModal(true)}>
-                    <FiPlus size={18} />
-                    Add
-                </button>
-            </div>
+    const handleSelectCustomer = async (customer) => {
+        setSelectedCustomer(customer);
+        setOrdersLoading(true);
+        try {
+            const data = await getCustomerOrders(customer.id);
+            setCustomerOrders(data.orders || []);
+        } catch (err) {
+            addToast('Failed to fetch orders', 'error');
+        } finally {
+            setOrdersLoading(false);
+        }
+    };
 
-            {/* Table */}
-            {orders.length === 0 ? (
-                <div className="table-wrapper">
-                    <div className="empty-state">
-                        <div className="empty-state-icon"><FiShoppingCart /></div>
-                        <h3>No orders yet</h3>
-                        <p>Click &quot;+ Add&quot; to place your first order.</p>
+    const handleCreateOrder = async (e) => {
+        e.preventDefault();
+        if (!selectedCustomer) return;
+
+        try {
+            await createOrder({
+                ...newOrder,
+                customer_id: selectedCustomer.id,
+                product_id: parseInt(newOrder.product_id),
+                colour_id: parseInt(newOrder.colour_id),
+                product_size_id: parseInt(newOrder.product_size_id),
+                quantity: parseInt(newOrder.quantity)
+            });
+            addToast('Order placed successfully!', 'success');
+            setShowAddModal(false);
+            setNewOrder({ product_id: '', colour_id: '', product_size_id: '', quantity: 1, custom_message: '' });
+            handleSelectCustomer(selectedCustomer); // Refresh
+            // Refresh stats to update master list
+            const statsData = await getCustomerStats();
+            setCustomers(statsData.stats || []);
+        } catch (err) {
+            addToast(err.message || 'Failed to place order', 'error');
+        }
+    };
+
+    const handleDeleteOrder = async (id) => {
+        if (!window.confirm('Delete this order?')) return;
+        try {
+            await deleteOrder(id);
+            addToast('Order deleted', 'success');
+            handleSelectCustomer(selectedCustomer);
+            const statsData = await getCustomerStats();
+            setCustomers(statsData.stats || []);
+        } catch (err) {
+            addToast('Failed to delete', 'error');
+        }
+    };
+
+    const handleSort = (key) => {
+        let direction = 'asc';
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    const filteredCustomers = customers
+        .filter(c =>
+            c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            c.id.toString().includes(searchTerm)
+        )
+        .sort((a, b) => {
+            const valA = a[sortConfig.key];
+            const valB = b[sortConfig.key];
+            if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
+            if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+    return (
+        <div className="orders-page master-detail-layout">
+            {/* Left Panel: Customer Master List */}
+            <div className="master-panel">
+                <div className="panel-header">
+                    <h2>Customers</h2>
+                    <div className="search-box">
+                        <FiSearch />
+                        <input
+                            type="text"
+                            placeholder="Search customers..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
                     </div>
                 </div>
-            ) : (
-                <div className="table-wrapper">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>Order ID</th>
-                                <th>Product</th>
-                                <th>Qty</th>
-                                <th>Note</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {orders.map((o) => (
-                                <tr key={o.id}>
-                                    <td className="cell-id">ORD-{String(o.id).padStart(4, '0')}</td>
-                                    <td className="cell-name">{o.product}</td>
-                                    <td style={{ fontWeight: 600 }}>{o.qty}</td>
-                                    <td className="cell-msg">{o.message || <span style={{ opacity: 0.4 }}>—</span>}</td>
-                                    <td><span className={`badge ${o.statusCls}`}>{o.status}</span></td>
-                                    <td className="cell-date">{o.date}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                <div className="panel-sort">
+                    <button className={sortConfig.key === 'name' ? 'active' : ''} onClick={() => handleSort('name')}>Name</button>
+                    <button className={sortConfig.key === 'order_count' ? 'active' : ''} onClick={() => handleSort('order_count')}>Orders</button>
+                    <button className={sortConfig.key === 'total_quantity' ? 'active' : ''} onClick={() => handleSort('total_quantity')}>Value</button>
                 </div>
-            )}
+                <div className="master-list">
+                    {loading ? (
+                        <div className="p-4 text-center">Loading customers...</div>
+                    ) : filteredCustomers.length === 0 ? (
+                        <div className="p-4 text-center opacity-50">No customers found</div>
+                    ) : filteredCustomers.map(c => (
+                        <div
+                            key={c.id}
+                            className={`master-item ${selectedCustomer?.id === c.id ? 'active' : ''}`}
+                            onClick={() => handleSelectCustomer(c)}
+                        >
+                            <div className="item-avatar">{c.name?.charAt(0)}</div>
+                            <div className="item-content">
+                                <div className="item-title">{c.name}</div>
+                                <div className="item-meta">
+                                    <span>ID: #{c.id}</span>
+                                    <span className="dot">•</span>
+                                    <span>{c.order_count} Orders</span>
+                                    <span className="dot">•</span>
+                                    <span>{c.total_quantity} qty</span>
+                                </div>
+                            </div>
+                            <FiChevronRight className="item-arrow" />
+                        </div>
+                    ))}
+                </div>
+            </div>
 
-            {/* Modal */}
-            {showModal && (
-                <div className="modal-overlay" onClick={() => setShowModal(false)}>
-                    <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            {/* Right Panel: Customer Order Details */}
+            <div className="detail-panel">
+                {selectedCustomer ? (
+                    <>
+                        <div className="panel-header">
+                            <div className="customer-detail-header">
+                                <div className="customer-info-main">
+                                    <h1>{selectedCustomer.name}</h1>
+                                    <div className="customer-badges">
+                                        <span className="badge badge-indigo">
+                                            <FiUser /> ID: {selectedCustomer.id}
+                                        </span>
+                                        <span className="badge badge-teal">
+                                            <FiShoppingCart /> {selectedCustomer.order_count} Orders
+                                        </span>
+                                    </div>
+                                    {selectedCustomer.address && (
+                                        <p className="customer-address">
+                                            <FiMapPin /> {selectedCustomer.address}
+                                        </p>
+                                    )}
+                                </div>
+                                <button className="btn btn-create" onClick={() => setShowAddModal(true)}>
+                                    <FiPlus /> New Order
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="detail-content">
+                            {ordersLoading ? (
+                                <div className="detail-loading">
+                                    <div className="spinner"></div>
+                                    <p>Loading orders...</p>
+                                </div>
+                            ) : customerOrders.length === 0 ? (
+                                <div className="empty-state">
+                                    <FiShoppingCart />
+                                    <h3>No orders yet</h3>
+                                    <p>Start by creating the first order for this customer.</p>
+                                </div>
+                            ) : (
+                                <div className="order-grid">
+                                    {customerOrders.map(order => (
+                                        <div key={order.id} className="order-card-premium">
+                                            <div className="order-card-header">
+                                                <div className="order-id">ORD-{String(order.id).padStart(4, '0')}</div>
+                                                <div className="order-date">
+                                                    <FiCalendar /> {new Date(order.created_date).toLocaleDateString()}
+                                                </div>
+                                            </div>
+                                            <div className="order-body">
+                                                <div className="order-item-row">
+                                                    <div className="item-icon"><FiBox /></div>
+                                                    <div className="item-details">
+                                                        <div className="item-name">{order.product_name}</div>
+                                                        <div className="item-specs">
+                                                            {order.colour_name} / {order.size_name}
+                                                        </div>
+                                                    </div>
+                                                    <div className="item-qty">x{order.quantity}</div>
+                                                </div>
+                                                {order.custom_message && (
+                                                    <div className="order-note-box">
+                                                        <div className="note-label">Note:</div>
+                                                        <div className="note-text">{order.custom_message}</div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="order-footer">
+                                                <button
+                                                    className="btn-text-danger"
+                                                    onClick={() => handleDeleteOrder(order.id)}
+                                                >
+                                                    <FiTrash2 /> Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </>
+                ) : (
+                    <div className="detail-placeholder">
+                        <FiUser />
+                        <h2>Select a customer</h2>
+                        <p>Choose a customer from the left list to view and manage their orders.</p>
+                    </div>
+                )}
+            </div>
+
+            {/* Add Order Modal */}
+            {showAddModal && (
+                <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
+                    <div className="modal-card" onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2>Place New Order</h2>
-                            <button className="modal-close" onClick={() => setShowModal(false)}>
-                                <FiX size={20} />
-                            </button>
+                            <button className="modal-close" onClick={() => setShowAddModal(false)}><FiX /></button>
                         </div>
-                        <form onSubmit={handleCreate}>
+                        <form onSubmit={handleCreateOrder} className="premium-form">
                             <div className="form-group">
-                                <label htmlFor="order-product">Product</label>
+                                <label>Product *</label>
                                 <select
-                                    id="order-product"
-                                    value={productId}
-                                    onChange={(e) => setProductId(e.target.value)}
+                                    value={newOrder.product_id}
+                                    onChange={e => setNewOrder({ ...newOrder, product_id: e.target.value })}
                                     required
-                                    autoFocus
                                 >
-                                    <option value="">Select a product…</option>
-                                    {PRODUCTS.map((p) => (
-                                        <option key={p.id} value={p.id}>{p.name}</option>
-                                    ))}
+                                    <option value="">Select Product...</option>
+                                    {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                                 </select>
                             </div>
+                            <div className="form-row" style={{ display: 'flex', gap: '12px' }}>
+                                <div className="form-group" style={{ flex: 1 }}>
+                                    <label>Colour *</label>
+                                    <select
+                                        value={newOrder.colour_id}
+                                        onChange={e => setNewOrder({ ...newOrder, colour_id: e.target.value })}
+                                        required
+                                    >
+                                        <option value="">Select Colour...</option>
+                                        {colours.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div className="form-group" style={{ flex: 1 }}>
+                                    <label>Size *</label>
+                                    <select
+                                        value={newOrder.product_size_id}
+                                        onChange={e => setNewOrder({ ...newOrder, product_size_id: e.target.value })}
+                                        required
+                                    >
+                                        <option value="">Select Size...</option>
+                                        {sizes.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                    </select>
+                                </div>
+                            </div>
                             <div className="form-group">
-                                <label htmlFor="order-quantity">Quantity</label>
+                                <label>Quantity *</label>
                                 <input
-                                    id="order-quantity"
                                     type="number"
-                                    placeholder="e.g. 10"
-                                    value={quantity}
-                                    onChange={(e) => setQuantity(e.target.value)}
                                     min="1"
+                                    value={newOrder.quantity}
+                                    onChange={e => setNewOrder({ ...newOrder, quantity: e.target.value })}
                                     required
                                 />
                             </div>
                             <div className="form-group">
-                                <label htmlFor="order-message">
-                                    Note <span style={{ fontWeight: 400, opacity: 0.6 }}>(optional)</span>
-                                </label>
+                                <label>Custom Message</label>
                                 <textarea
-                                    id="order-message"
-                                    placeholder="Add a note for this order…"
-                                    value={customMessage}
-                                    onChange={(e) => setCustomMessage(e.target.value)}
-                                    maxLength={150}
-                                    rows={3}
+                                    placeholder="Any special instructions?"
+                                    value={newOrder.custom_message}
+                                    onChange={e => setNewOrder({ ...newOrder, custom_message: e.target.value })}
+                                    rows="3"
                                 />
-                                <div className="char-count">{customMessage.length}/150</div>
                             </div>
-                            <button type="submit" className="btn btn-create" disabled={loading}>
-                                {loading ? <span className="spinner" /> : 'Place Order'}
-                            </button>
+                            <div className="modal-actions" style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
+                                <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowAddModal(false)}>Cancel</button>
+                                <button type="submit" className="btn btn-create" style={{ flex: 1 }}>Place Order</button>
+                            </div>
                         </form>
                     </div>
                 </div>

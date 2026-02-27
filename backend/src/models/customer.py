@@ -13,6 +13,7 @@ class Customer(Base):
     Address = Column(String(200))
     PaymentMode = Column(String(10))
     PaidStatus = Column(String(1))
+    IsDeleted = Column(Integer, default=0)
     CreatedBy = Column(Integer)
     CreatedDate = Column(DateTime)
     UpdatedBy = Column(Integer)

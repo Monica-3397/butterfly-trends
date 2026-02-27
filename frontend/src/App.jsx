@@ -9,6 +9,7 @@ import Products from './pages/Products';
 import Colours from './pages/Colours';
 import Inventory from './pages/Inventory';
 import Orders from './pages/Orders';
+import Customers from './pages/Customers';
 
 function AppContent() {
   const { loading } = useAuth();
@@ -37,24 +38,29 @@ function AppContent() {
         >
           <Route index element={<Dashboard />} />
           <Route path="products" element={
-               <ProtectedRoute adminOnly>
-                 <Products />
-               </ProtectedRoute>
-             } />
+            <ProtectedRoute adminOnly>
+              <Products />
+            </ProtectedRoute>
+          } />
           <Route
-             path="colours"
-             element={
-               <ProtectedRoute adminOnly>
-                 <Colours />
-               </ProtectedRoute>
-             }
-           />
+            path="colours"
+            element={
+              <ProtectedRoute adminOnly>
+                <Colours />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="customers" element={
+            <ProtectedRoute adminOnly>
+              <Customers />
+            </ProtectedRoute>
+          } />
           <Route path="inventory" element={<Inventory />} />
           <Route path="orders" element={
-               <ProtectedRoute adminOnly>
-                 <Orders />
-               </ProtectedRoute>
-             } />
+            <ProtectedRoute adminOnly>
+              <Orders />
+            </ProtectedRoute>
+          } />
         </Route>
 
         {/* Catch-all */}

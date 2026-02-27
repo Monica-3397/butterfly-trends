@@ -30,7 +30,22 @@ async function apiRequest(endpoint, data, method = 'POST') {
                     { id: 2, product: 'Hoodie Deluxe', colour: 'Emerald', quantity: 95, updated_date: '2025-02-18T16:30:00' },
                 ];
                 result.count = result.inventory.length;
-            } else if (endpoint.includes('/login')) {
+            } else if (endpoint.includes('/customers/stats')) {
+                result.stats = [
+                    { id: 1, name: 'John Doe', email: 'john@example.com', phone: '1234567890', order_count: 5, total_quantity: 12 },
+                    { id: 2, name: 'Jane Smith', email: 'jane@example.com', phone: '0987654321', order_count: 2, total_quantity: 4 },
+                ];
+            } else if (endpoint.includes('/customers')) {
+                result.customers = [
+                    { id: 1, name: 'John Doe', email: 'john@example.com', phone: '1234567890', address: '123 Main St', payment_mode: 'UPI', paid_status: 'Y' },
+                    { id: 2, name: 'Jane Smith', email: 'jane@example.com', phone: '0987654321', address: '456 Oak Ave', payment_mode: 'Cash', paid_status: 'N' },
+                ];
+            } else if (endpoint.match(/\/customer\/\d+\/orders/)) {
+                result.orders = [
+                    { id: 1, product_name: 'Classic Tee', colour_name: 'Crimson', size_name: 'L', quantity: 2, created_date: '2025-02-20T10:00:00' },
+                    { id: 2, product_name: 'Hoodie Deluxe', colour_name: 'Navy', size_name: 'XL', quantity: 1, created_date: '2025-02-22T14:30:00' },
+                ];
+            } else if (endpoint.includes('/login') || endpoint.includes('/signup')) {
                 result.token = 'simulated-jwt-token-' + Date.now();
                 result.user = {
                     id: 1,
@@ -122,6 +137,28 @@ export const updateInventory = (id, productId, colourId, productSizeId, quantity
 export const deleteInventory = (id) =>
     apiRequest(`/inventory/${id}`, null, 'DELETE');
 
+// Customers
+export const getCustomers = () =>
+    apiRequest('/customers', null, 'GET');
+
+export const createCustomer = (data) =>
+    apiRequest('/customer', data, 'POST');
+
+export const updateCustomer = (id, data) =>
+    apiRequest(`/customer/${id}`, data, 'PUT');
+
+export const deleteCustomer = (id) =>
+    apiRequest(`/customer/${id}`, null, 'DELETE');
+
 // Orders
-export const createOrder = (productId, quantity, customMessage = '', createdBy = 1) =>
-    apiRequest('/order', { product_id: productId, quantity, custom_message: customMessage, created_by: createdBy }, 'POST');
+export const createOrder = (data) =>
+    apiRequest('/order', data, 'POST');
+
+export const deleteOrder = (id) =>
+    apiRequest(`/order/${id}`, null, 'DELETE');
+
+export const getCustomerStats = () =>
+    apiRequest('/customers/stats', null, 'GET');
+
+export const getCustomerOrders = (customerId) =>
+    apiRequest(`/customer/${customerId}/orders`, null, 'GET');

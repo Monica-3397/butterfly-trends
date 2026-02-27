@@ -5,7 +5,7 @@ CREATE TABLE Customer (
     Phone VARCHAR(20),
     Address VARCHAR(200) NOT NULL,
     PaymentMode VARCHAR(10) NOT NULL,
-    PaidStatus VARCHAR(1) DEFAULT 'N',
+    PaidStatus INT DEFAULT 0,
     CreatedBy INT NOT NULL,
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,

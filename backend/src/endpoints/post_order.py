@@ -7,9 +7,12 @@ from db_connection.database import get_db, close_db
 from utils.constants import CORS_HEADERS, HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
 from utils.error import error_response, safe_rollback
 
+from utils.security import require_auth
+
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
+@require_auth
 def lambda_handler(event, context):
     logger.info("Received event for Order insertion: %s", json.dumps(event))
 
@@ -23,18 +26,25 @@ def lambda_handler(event, context):
         request_body = json.loads(event.get('body', '{}'))
         
         product_id = request_body.get('product_id')
+        colour_id = request_body.get('colour_id')
+        product_size_id = request_body.get('product_size_id')
+        customer_id = request_body.get('customer_id')
         quantity = request_body.get('quantity')
         custom_message = request_body.get('custom_message', '')
-        created_by = request_body.get('created_by', 1)
+        created_by = event.get('user', {}).get('user_id', 1)
         
         # Validation
         errors = []
         if not isinstance(product_id, int):
-            errors.append("product_id must be an integer")
+            errors.append("product_id is required")
+        if not isinstance(colour_id, int):
+            errors.append("colour_id is required")
+        if not isinstance(product_size_id, int):
+            errors.append("product_size_id is required")
+        if not isinstance(customer_id, int):
+            errors.append("customer_id is required")
         if not isinstance(quantity, int) or quantity <= 0:
             errors.append("quantity must be an integer greater than 0")
-        if custom_message and len(custom_message) > 150:
-            errors.append("custom_message exceeds 150 characters")
             
         if errors:
             return error_response("; ".join(errors), HTTP_BAD_REQUEST)
@@ -43,8 +53,12 @@ def lambda_handler(event, context):
         
         new_order = Order(
             ProductId = product_id,
+            ColourId = colour_id,
+            ProductSizeId = product_size_id,
+            CustomerId = customer_id,
             Quantity = quantity,
             CustomMessage = custom_message,
+            IsDeleted = 0,
             CreatedBy = created_by,
             CreatedDate = datetime.now(),
             UpdatedBy = created_by,
