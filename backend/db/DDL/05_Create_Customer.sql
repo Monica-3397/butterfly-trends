@@ -6,6 +6,7 @@ CREATE TABLE Customer (
     Address VARCHAR(200) NOT NULL,
     PaymentMode VARCHAR(10) NOT NULL,
     PaidStatus INT DEFAULT 0,
+    IsDeleted INT NOT NULL DEFAULT 0,
     CreatedBy INT NOT NULL,
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,

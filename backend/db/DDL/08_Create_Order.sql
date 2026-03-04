@@ -6,7 +6,7 @@ CREATE TABLE Product_Order (
     CustomerId INT NOT NULL, 
     Quantity INT NOT NULL,
     CustomMessage VARCHAR(150),
-    IsDeleted INT NOT NULL,
+    IsDeleted INT NOT NULL DEFAULT 0,
     CreatedBy INT NOT NULL,
     CreatedDate DATETIME NOT NULL,
     UpdatedBy INT NOT NULL,
