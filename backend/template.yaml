@@ -501,6 +501,11 @@ Resources:
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
       Events:
         GetCustomersEvent:
           Type: Api
@@ -520,6 +525,11 @@ Resources:
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
       Events:
         PostCustomerEvent:
           Type: Api
@@ -539,6 +549,11 @@ Resources:
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
       Events:
         PutCustomerEvent:
           Type: Api
@@ -558,6 +573,11 @@ Resources:
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
       Events:
         DeleteCustomerEvent:
           Type: Api
@@ -577,6 +597,11 @@ Resources:
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
       Events:
         GetStatsEvent:
           Type: Api
@@ -596,6 +621,11 @@ Resources:
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:rds!db-3c4a401b-4a00-41d2-a58e-87629a0872e3-4w1VZz'
+        - Statement:
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: "*"
       Events:
         GetOrdersEvent:
           Type: Api
