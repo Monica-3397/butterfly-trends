@@ -148,7 +148,7 @@ Resources:
     Properties:
       FunctionName: InsertOrderFunction
       CodeUri: src/
-      Handler: endpoints.post_order.lambda_handler
+      Handler: endpoints.post_product_order.lambda_handler
       Layers:
         - !Ref DatabaseLibraryLayer
       Policies:
@@ -616,7 +616,7 @@ Resources:
     Properties:
       FunctionName: GetCustomerOrdersFunction
       CodeUri: src/
-      Handler: endpoints.get_customer_orders.lambda_handler
+      Handler: endpoints.get_customer_product_orders.lambda_handler
       Layers: [!Ref DatabaseLibraryLayer]
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:

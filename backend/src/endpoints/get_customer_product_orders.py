@@ -1,7 +1,7 @@
 import json
 import logging
 from sqlalchemy.exc import SQLAlchemyError
-from models.order import Order
+from models.product_order import ProductOrder
 from models.product import Product
 from models.colour import Colour
 from models.product_size import ProductSize
@@ -32,29 +32,29 @@ def lambda_handler(event, context):
         session = get_db()
 
         orders = session.query(
-            Order, 
+            ProductOrder, 
             Product.Name.label('product_name'),
             Colour.Name.label('colour_name'),
             ProductSize.Name.label('size_name')
-        ).join(Product, Order.ProductId == Product.Id)\
-         .outerjoin(Colour, Order.ColourId == Colour.Id)\
-         .outerjoin(ProductSize, Order.ProductSizeId == ProductSize.Id)\
-         .filter(Order.CustomerId == customer_id, Order.IsDeleted == 0)\
-         .order_by(Order.Id.desc())\
+        ).join(Product, ProductOrder.ProductId == Product.Id)\
+         .outerjoin(Colour, ProductOrder.ColourId == Colour.Id)\
+         .outerjoin(ProductSize, ProductOrder.ProductSizeId == ProductSize.Id)\
+         .filter(ProductOrder.CustomerId == customer_id, ProductOrder.IsDeleted == 0)\
+         .order_by(ProductOrder.Id.desc())\
          .all()
 
         order_list = [
             {
-                'id': o.Order.Id,
-                'product_id': o.Order.ProductId,
+                'id': o.ProductOrder.Id,
+                'product_id': o.ProductOrder.ProductId,
                 'product_name': o.product_name,
-                'colour_id': o.Order.ColourId,
+                'colour_id': o.ProductOrder.ColourId,
                 'colour_name': o.colour_name,
-                'size_id': o.Order.ProductSizeId,
+                'size_id': o.ProductOrder.ProductSizeId,
                 'size_name': o.size_name,
-                'quantity': o.Order.Quantity,
-                'custom_message': o.Order.CustomMessage,
-                'created_date': o.Order.CreatedDate
+                'quantity': o.ProductOrder.Quantity,
+                'custom_message': o.ProductOrder.CustomMessage,
+                'created_date': o.ProductOrder.CreatedDate
             }
             for o in orders
         ]

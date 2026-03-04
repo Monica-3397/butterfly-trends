@@ -3,7 +3,7 @@ import logging
 from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from models.customer import Customer
-from models.order import Order
+from models.product_order import ProductOrder
 from db_connection.database import get_db, close_db
 from utils.constants import HTTP_OK, HTTP_INTERNAL_SERVER_ERROR, CORS_HEADERS
 from utils.error import error_response, safe_rollback
@@ -15,7 +15,7 @@ logger.setLevel(logging.INFO)
 
 @require_admin
 def lambda_handler(event, context):
-    """Lambda handler for fetching customer stats for Orders Master view."""
+    """Lambda handler for fetching customer stats for Product Orders Master view."""
     logger.info("Received event for GET /customers/stats: %s", json.dumps(event))
 
     if event.get('httpMethod') == 'OPTIONS':
@@ -29,9 +29,9 @@ def lambda_handler(event, context):
         # Query customers with order count and total quantity (as proxy for value since price is missing)
         results = session.query(
             Customer,
-            func.count(Order.Id).label('order_count'),
-            func.sum(Order.Quantity).label('total_quantity')
-        ).outerjoin(Order, (Customer.Id == Order.CustomerId) & (Order.IsDeleted == 0))\
+            func.count(ProductOrder.Id).label('order_count'),
+            func.sum(ProductOrder.Quantity).label('total_quantity')
+        ).outerjoin(ProductOrder, (Customer.Id == ProductOrder.CustomerId) & (ProductOrder.IsDeleted == 0))\
          .filter(Customer.IsDeleted == 0)\
          .group_by(Customer.Id)\
          .order_by(Customer.Id.asc())\

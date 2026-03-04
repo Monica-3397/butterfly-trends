@@ -12,8 +12,8 @@ CREATE TABLE Product_Order (
     UpdatedBy INT NOT NULL,
     UpdatedDate DATETIME NOT NULL,
     PRIMARY KEY (ID),
-    CONSTRAINT FK_Order_Product FOREIGN KEY (ProductId) REFERENCES Product(ID),
-    CONSTRAINT FK_Order_Colour FOREIGN KEY (ColourId) REFERENCES Colour(ID),
-    CONSTRAINT FK_Order_ProductSize FOREIGN KEY (ProductSizeId) REFERENCES Product_Size(ID),
-    CONSTRAINT FK_Order_Customer FOREIGN KEY (CustomerId) REFERENCES Customer(ID)
+    CONSTRAINT FK_ProductOrder_Product FOREIGN KEY (ProductId) REFERENCES Product(ID),
+    CONSTRAINT FK_ProductOrder_Colour FOREIGN KEY (ColourId) REFERENCES Colour(ID),
+    CONSTRAINT FK_ProductOrder_ProductSize FOREIGN KEY (ProductSizeId) REFERENCES Product_Size(ID),
+    CONSTRAINT FK_ProductOrder_Customer FOREIGN KEY (CustomerId) REFERENCES Customer(ID)
 );

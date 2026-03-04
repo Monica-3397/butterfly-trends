@@ -2,7 +2,7 @@ from datetime import datetime
 import json
 import logging
 from sqlalchemy.exc import SQLAlchemyError
-from models.order import Order
+from models.product_order import ProductOrder
 from db_connection.database import get_db, close_db
 from utils.constants import CORS_HEADERS, HTTP_CREATED, HTTP_INTERNAL_SERVER_ERROR, HTTP_BAD_REQUEST
 from utils.error import error_response, safe_rollback
@@ -14,7 +14,7 @@ logger.setLevel(logging.INFO)
 
 @require_auth
 def lambda_handler(event, context):
-    logger.info("Received event for Order insertion: %s", json.dumps(event))
+    logger.info("Received event for ProductOrder insertion: %s", json.dumps(event))
 
     # Handle HTTP OPTIONS method (Preflight request)
     if event.get('httpMethod') == 'OPTIONS':
@@ -51,7 +51,7 @@ def lambda_handler(event, context):
         
         session = get_db()
         
-        new_order = Order(
+        new_order = ProductOrder(
             ProductId = product_id,
             ColourId = colour_id,
             ProductSizeId = product_size_id,
@@ -68,13 +68,13 @@ def lambda_handler(event, context):
         session.add(new_order)
         session.commit()
         
-        logger.info("Order created successfully with ID: %s", new_order.Id)
+        logger.info("ProductOrder created successfully with ID: %s", new_order.Id)
         
         return {
             'statusCode': HTTP_CREATED,
             'headers': CORS_HEADERS,
             'body': json.dumps({
-                'message': 'Order created successfully',
+                'message': 'ProductOrder created successfully',
                 'order_id': new_order.Id
             })
         }
